@@ -1,5 +1,9 @@
+import crypto from "crypto";
+import { and, count, eq, gte } from "drizzle-orm";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
+import { getDb, isDatabaseConfigured } from "@/db";
+import { contactMessages } from "@/db/schema";
 
 const contactSchema = z.object({
   name: z.string().trim().min(1, "Name is required").max(120),
@@ -11,12 +15,25 @@ const contactSchema = z.object({
 });
 
 const MIN_SUBMIT_MS = 1500;
+const RATE_LIMIT_WINDOW_MS = 10 * 60 * 1000;
+const RATE_LIMIT_MAX = 3;
+
+function getClientIpHash(req: NextRequest): string {
+  const forwarded = req.headers.get("x-forwarded-for");
+  const rawIp =
+    forwarded?.split(",")[0]?.trim() ||
+    req.headers.get("x-real-ip")?.trim() ||
+    "unknown";
+  const salt = process.env.SESSION_SECRET?.trim() || "portfolio-contact-salt";
+  return crypto.createHash("sha256").update(`${salt}:${rawIp}`).digest("hex");
+}
 
 export async function POST(req: NextRequest) {
-  const tgBot = process.env.TG_BOT_KEY;
-  const chatId = process.env.TG_PERSONAL_ID;
+  const tgBot = process.env.TG_BOT_KEY?.trim();
+  const chatId = process.env.TG_PERSONAL_ID?.trim();
+  const dbEnabled = isDatabaseConfigured();
 
-  if (!tgBot || !chatId) {
+  if (!dbEnabled && (!tgBot || !chatId)) {
     return NextResponse.json(
       { error: "Contact service is not configured" },
       { status: 503 }
@@ -48,34 +65,82 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Submitted too quickly" }, { status: 429 });
   }
 
-  const timestamp = date || new Date().toUTCString();
-  const text = [
-    "--------------------------",
-    `Name: ${name}`,
-    `Email: ${email}`,
-    `Body: ${body}`,
-    `Sent: ${timestamp}`,
-  ].join("\n");
+  const ipHash = getClientIpHash(req);
 
-  const response = await fetch(
-    `https://api.telegram.org/bot${tgBot}/sendMessage`,
-    {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        chat_id: chatId,
-        text,
-      }),
+  if (dbEnabled) {
+    try {
+      const db = getDb();
+      const windowStart = new Date(Date.now() - RATE_LIMIT_WINDOW_MS);
+      const [recent] = await db
+        .select({ total: count() })
+        .from(contactMessages)
+        .where(
+          and(
+            eq(contactMessages.ipHash, ipHash),
+            gte(contactMessages.createdAt, windowStart)
+          )
+        );
+
+      if ((recent?.total ?? 0) >= RATE_LIMIT_MAX) {
+        return NextResponse.json(
+          { error: "Too many messages. Please wait a few minutes." },
+          { status: 429 }
+        );
+      }
+    } catch {
+      // Do not block valid messages if rate-limit lookup transiently fails
     }
-  );
+  }
 
-  if (!response.ok) {
+  let telegramDelivered = false;
+  if (tgBot && chatId) {
+    const timestamp = date || new Date().toUTCString();
+    const text = [
+      "--------------------------",
+      `Name: ${name}`,
+      `Email: ${email}`,
+      `Body: ${body}`,
+      `Sent: ${timestamp}`,
+    ].join("\n");
+
+    try {
+      const tgRes = await fetch(
+        `https://api.telegram.org/bot${tgBot}/sendMessage`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ chat_id: chatId, text }),
+        }
+      );
+      telegramDelivered = tgRes.ok;
+    } catch {
+      telegramDelivered = false;
+    }
+  }
+
+  let savedToDb = false;
+  if (dbEnabled) {
+    try {
+      const db = getDb();
+      await db.insert(contactMessages).values({
+        name,
+        email,
+        body,
+        ipHash,
+        telegramDelivered,
+      });
+      savedToDb = true;
+    } catch {
+      savedToDb = false;
+    }
+  }
+
+  if (!telegramDelivered && !savedToDb) {
     return NextResponse.json(
       { error: "Failed to deliver message" },
       { status: 502 }
     );
   }
 
-  const data = await response.json();
-  return NextResponse.json({ ok: true, data }, { status: 200 });
+  return NextResponse.json({ ok: true, telegramDelivered, savedToDb }, { status: 200 });
 }

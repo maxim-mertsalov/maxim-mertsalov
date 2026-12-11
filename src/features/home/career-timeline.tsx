@@ -3,20 +3,21 @@
 import { useEffect, useState } from "react";
 import { GitBranch, GitCommitHorizontal } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { CAREER_TIMELINE } from "./data";
+import type { TimelineEntry } from "./data";
 
-export function CareerTimeline() {
-  const [activeId, setActiveId] = useState(CAREER_TIMELINE[0].id);
+export function CareerTimeline({ entries }: { entries: TimelineEntry[] }) {
+  const [activeId, setActiveId] = useState(entries[0]?.id ?? "");
 
   useEffect(() => {
+    if (entries.length === 0) return;
     let rafId = 0;
 
     const updateActive = () => {
       rafId = 0;
       const triggerY = Math.max(120, window.innerHeight * 0.32);
 
-      let currentId = CAREER_TIMELINE[0].id;
-      for (const item of CAREER_TIMELINE) {
+      let currentId = entries[0].id;
+      for (const item of entries) {
         const el = document.getElementById(`commit-${item.id}`);
         if (!el) continue;
         const rect = el.getBoundingClientRect();
@@ -45,10 +46,12 @@ export function CareerTimeline() {
       window.removeEventListener("resize", onScroll);
       if (rafId) window.cancelAnimationFrame(rafId);
     };
-  }, []);
+  }, [entries]);
+
+  if (entries.length === 0) return null;
 
   const activeEntry =
-    CAREER_TIMELINE.find((item) => item.id === activeId) ?? CAREER_TIMELINE[0];
+    entries.find((item) => item.id === activeId) ?? entries[0];
 
   const jumpTo = (id: string) => {
     setActiveId(id);
@@ -90,7 +93,7 @@ export function CareerTimeline() {
             className="mt-5 hidden space-y-1 lg:block"
             aria-label="Timeline quick jump"
           >
-            {CAREER_TIMELINE.map((item) => {
+            {entries.map((item) => {
               const isActive = item.id === activeId;
               return (
                 <button
@@ -120,7 +123,7 @@ export function CareerTimeline() {
 
         <div className="relative border-l border-border pl-6 sm:pl-8">
           <div className="space-y-8">
-            {CAREER_TIMELINE.map((item) => {
+            {entries.map((item) => {
               const isActive = item.id === activeId;
               return (
                 <article

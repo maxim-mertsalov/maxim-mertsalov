@@ -1,7 +1,7 @@
 "use client";
 
 import { FormEvent, useEffect, useRef, useState } from "react";
-import { siteConfig } from "@/lib/site";
+import type { PublicProfile } from "@/lib/content";
 import { useShell } from "@components/shell/window-shell";
 
 type TerminalEntry = {
@@ -12,16 +12,16 @@ type TerminalEntry = {
 
 const QUICK_COMMANDS = ["whoami", "stack", "projects", "contact", "help"] as const;
 
-function getBratislavaTime(): string {
+function getLocalTime(timezone: string): string {
   return new Intl.DateTimeFormat("en-GB", {
-    timeZone: siteConfig.timezone,
+    timeZone: timezone,
     hour: "2-digit",
     minute: "2-digit",
     hour12: false,
   }).format(new Date());
 }
 
-export function InteractiveTerminal() {
+export function InteractiveTerminal({ profile }: { profile: PublicProfile }) {
   const { navigateTo } = useShell();
   const outputRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -32,11 +32,11 @@ export function InteractiveTerminal() {
   const [entries, setEntries] = useState<TerminalEntry[]>([]);
 
   useEffect(() => {
-    const update = () => setClock(getBratislavaTime());
+    const update = () => setClock(getLocalTime(profile.timezone));
     update();
     const timer = window.setInterval(update, 30_000);
     return () => window.clearInterval(timer);
-  }, []);
+  }, [profile.timezone]);
 
   useEffect(() => {
     if (outputRef.current) {
@@ -70,18 +70,16 @@ export function InteractiveTerminal() {
         break;
       case "whoami":
         lines = [
-          `${siteConfig.name} — ${siteConfig.role}`,
-          "work  : IoT Software Engineer (Part-time) @ Orange Slovensko",
-          "study : BSc Informatics @ FIIT STU",
-          "focus : Rust, Linux internals, bare-metal ESP32-C6, IoT",
+          `${profile.name} — ${profile.role}`,
+          `work  : ${profile.currentWork}`,
+          `study : ${profile.currentStudy}`,
+          `loc   : ${profile.location}`,
         ];
         break;
       case "stack":
-        lines = [
-          "langs   : Rust, TypeScript, C, Python, SQL, Assembly",
-          "systems : Linux D-Bus, AT-SPI2, GTK4, Embassy (no_std)",
-          "backend : Actix-Web, Tokio, Node.js, PostgreSQL, Redis",
-        ];
+        lines = profile.skillGroups.map(
+          (g) => `${g.section}: ${g.items.map((i) => i.name).join(", ")}`
+        );
         break;
       case "projects":
       case "ls projects":
@@ -97,8 +95,8 @@ export function InteractiveTerminal() {
         navigateTo("/contact");
         break;
       case "github":
-        lines = [`opening ${siteConfig.links.github} ...`];
-        window.open(siteConfig.links.github, "_blank", "noopener,noreferrer");
+        lines = [`opening ${profile.links.github} ...`];
+        window.open(profile.links.github, "_blank", "noopener,noreferrer");
         break;
       default:
         lines = [`command not found: ${cmd} (try "help")`];
@@ -140,15 +138,15 @@ export function InteractiveTerminal() {
           </div>
           <div className="border-border/80 mt-2 grid grid-cols-[84px_1fr] gap-x-3 gap-y-1 border-l-2 pl-3">
             <span className="text-comment">role</span>
-            <span className="text-fg">Backend &amp; Systems Engineer</span>
+            <span className="text-fg">{profile.role}</span>
             <span className="text-comment">work</span>
-            <span className="text-fg">Orange Slovensko · IoT Engineer</span>
+            <span className="text-fg">{profile.currentWork}</span>
             <span className="text-comment">edu</span>
-            <span className="text-fg">FIIT STU · Informatics BSc</span>
+            <span className="text-fg">{profile.currentStudy}</span>
             <span className="text-comment">focus</span>
             <span className="text-accent">Rust · Linux · ESP32-C6 · IoT</span>
             <span className="text-comment">location</span>
-            <span className="text-fg-muted">Bratislava, SK</span>
+            <span className="text-fg-muted">{profile.location}</span>
           </div>
         </div>
 

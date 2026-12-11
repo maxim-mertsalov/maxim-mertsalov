@@ -1,3 +1,8 @@
+import {
+  getFeaturedProjects,
+  getSiteProfile,
+  getVisibleTimeline,
+} from "@/lib/content";
 import { getGitHubOverview } from "@/lib/github";
 import { siteConfig } from "@/lib/site";
 import { HeroSection } from "@/features/home/hero-section";
@@ -7,62 +12,56 @@ import { FeaturedSystems } from "@/features/home/featured-systems";
 import { StackMatrix } from "@/features/home/stack-matrix";
 import { HomeFooterCta } from "@/features/home/home-footer-cta";
 
-const jsonLd = {
-  "@context": "https://schema.org",
-  "@graph": [
-    {
-      "@type": "WebSite",
-      "@id": `${siteConfig.baseUrl}/#website`,
-      url: siteConfig.baseUrl,
-      name: `${siteConfig.name} — ${siteConfig.role}`,
-      inLanguage: "en",
-      publisher: { "@id": `${siteConfig.baseUrl}/#person` },
-    },
-    {
-      "@type": "ProfilePage",
-      "@id": `${siteConfig.baseUrl}/#profilepage`,
-      url: siteConfig.baseUrl,
-      name: `${siteConfig.name} — ${siteConfig.role}`,
-      inLanguage: "en",
-      isPartOf: { "@id": `${siteConfig.baseUrl}/#website` },
-      mainEntity: { "@id": `${siteConfig.baseUrl}/#person` },
-    },
-    {
-      "@type": "Person",
-      "@id": `${siteConfig.baseUrl}/#person`,
-      name: siteConfig.name,
-      alternateName: siteConfig.alternateName,
-      url: siteConfig.baseUrl,
-      jobTitle: siteConfig.role,
-      sameAs: [siteConfig.links.github, siteConfig.links.linkedin],
-      knowsLanguage: ["English", "Russian", "Ukrainian", "Slovak"],
-      knowsAbout: [
-        "Rust",
-        "Linux Internals",
-        "Embedded Systems",
-        "ESP32-C6",
-        "Internet of Things",
-        "TypeScript",
-        "PostgreSQL",
-        "Redis",
-        "Binary Protocols",
-        "Next.js",
-      ],
-    },
-  ],
-};
-
 export default async function HomePage() {
-  const github = await getGitHubOverview();
+  const [profile, timeline, featuredProjects, github] = await Promise.all([
+    getSiteProfile(),
+    getVisibleTimeline(),
+    getFeaturedProjects(),
+    getGitHubOverview(),
+  ]);
+
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "@id": `${siteConfig.baseUrl}/#website`,
+        url: siteConfig.baseUrl,
+        name: `${profile.name} — ${profile.role}`,
+        inLanguage: "en",
+        publisher: { "@id": `${siteConfig.baseUrl}/#person` },
+      },
+      {
+        "@type": "ProfilePage",
+        "@id": `${siteConfig.baseUrl}/#profilepage`,
+        url: siteConfig.baseUrl,
+        name: `${profile.name} — ${profile.role}`,
+        inLanguage: "en",
+        isPartOf: { "@id": `${siteConfig.baseUrl}/#website` },
+        mainEntity: { "@id": `${siteConfig.baseUrl}/#person` },
+      },
+      {
+        "@type": "Person",
+        "@id": `${siteConfig.baseUrl}/#person`,
+        name: profile.name,
+        alternateName: profile.alternateName,
+        url: siteConfig.baseUrl,
+        jobTitle: profile.role,
+        sameAs: [profile.links.github, profile.links.linkedin],
+        knowsLanguage: profile.languages.map((lang) => lang.name),
+        knowsAbout: profile.skillGroups.flatMap((g) => g.items.map((i) => i.name)),
+      },
+    ],
+  };
 
   return (
     <>
-      <HeroSection />
-      <TelemetryStrip github={github} />
-      <CareerTimeline />
-      <FeaturedSystems />
-      <StackMatrix github={github} />
-      <HomeFooterCta />
+      <HeroSection profile={profile} />
+      <TelemetryStrip profile={profile} github={github} />
+      <CareerTimeline entries={timeline} />
+      <FeaturedSystems projects={featuredProjects} />
+      <StackMatrix skillGroups={profile.skillGroups} github={github} />
+      <HomeFooterCta profile={profile} />
 
       <script
         type="application/ld+json"

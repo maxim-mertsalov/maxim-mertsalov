@@ -1,8 +1,8 @@
 import { ArrowRight, ArrowUpRight, FolderGit2 } from "lucide-react";
 import { ShellLink } from "@components/shell/shell-link";
-import { FEATURED_SYSTEMS } from "./data";
+import type { FeaturedSystem } from "./data";
 
-export function FeaturedSystems() {
+export function FeaturedSystems({ projects }: { projects: FeaturedSystem[] }) {
   return (
     <section
       id="featured"
@@ -31,7 +31,7 @@ export function FeaturedSystems() {
         </div>
 
         <div className="mt-8 grid grid-cols-1 gap-5 md:grid-cols-3">
-          {FEATURED_SYSTEMS.map((project) => (
+          {projects.map((project) => (
             <a
               key={project.slug}
               href={project.href}
