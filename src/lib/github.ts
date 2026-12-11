@@ -27,7 +27,7 @@ type GitHubRepoPayload = {
   pushed_at: string;
 };
 
-const LANGUAGE_COLORS: Record<string, string> = {
+export const LANGUAGE_COLORS: Record<string, string> = {
   Rust: "#dea584",
   TypeScript: "#3178c6",
   JavaScript: "#f1e05a",

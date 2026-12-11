@@ -1,7 +1,11 @@
 "use client";
 
-import { FormEvent, useState } from "react";
-import { Check, Plus, Save, Trash2 } from "lucide-react";
+import { FormEvent, useCallback, useState } from "react";
+import { Loader2, Plus, Save, Trash2 } from "lucide-react";
+import {
+  AdminStatusToast,
+  type ToastState,
+} from "@components/admin/status-toast";
 import type { PublicProfile } from "@/lib/content";
 
 const inputClass =
@@ -10,14 +14,14 @@ const inputClass =
 export function ProfileEditor({ initialProfile }: { initialProfile: PublicProfile }) {
   const [profile, setProfile] = useState<PublicProfile>(initialProfile);
   const [saving, setSaving] = useState(false);
-  const [status, setStatus] = useState<{ type: "ok" | "err"; text: string } | null>(
-    null
-  );
+  const [toast, setToast] = useState<ToastState>({ status: "idle" });
+
+  const clearToast = useCallback(() => setToast({ status: "idle" }), []);
 
   const onSubmit = async (e: FormEvent) => {
     e.preventDefault();
     setSaving(true);
-    setStatus(null);
+    setToast({ status: "saving", text: "Saving profile..." });
 
     try {
       const res = await fetch("/api/admin/profile", {
@@ -28,13 +32,13 @@ export function ProfileEditor({ initialProfile }: { initialProfile: PublicProfil
 
       const payload = (await res.json()) as { error?: string };
       if (!res.ok) {
-        setStatus({ type: "err", text: payload.error ?? "Save failed" });
+        setToast({ status: "error", text: payload.error ?? "Save failed" });
         return;
       }
 
-      setStatus({ type: "ok", text: "Saved and revalidated live site." });
+      setToast({ status: "saved", text: "Profile saved & live site revalidated" });
     } catch {
-      setStatus({ type: "err", text: "Network error while saving." });
+      setToast({ status: "error", text: "Network error while saving." });
     } finally {
       setSaving(false);
     }
@@ -121,23 +125,14 @@ export function ProfileEditor({ initialProfile }: { initialProfile: PublicProfil
           disabled={saving}
           className="border-accent/60 bg-accent/15 text-fg hover:bg-accent/25 inline-flex cursor-pointer items-center gap-2 rounded-md border px-4 py-2 text-xs transition-colors disabled:opacity-50"
         >
-          <Save className="text-accent h-3.5 w-3.5" />
+          {saving ? (
+            <Loader2 className="text-accent h-3.5 w-3.5 animate-spin" />
+          ) : (
+            <Save className="text-accent h-3.5 w-3.5" />
+          )}
           <span>{saving ? "saving..." : "save changes"}</span>
         </button>
       </div>
-
-      {status && (
-        <div
-          className={
-            status.type === "ok"
-              ? "border-green/40 bg-green/10 text-green flex items-center gap-2 rounded-lg border px-4 py-2.5 text-xs"
-              : "border-red/40 bg-red/10 text-red rounded-lg border px-4 py-2.5 text-xs"
-          }
-        >
-          {status.type === "ok" && <Check className="h-3.5 w-3.5" />}
-          <span>{status.text}</span>
-        </div>
-      )}
 
       {/* Identity */}
       <section className="border-border bg-bg space-y-4 rounded-xl border p-5">
@@ -360,6 +355,8 @@ export function ProfileEditor({ initialProfile }: { initialProfile: PublicProfil
           ))}
         </div>
       </section>
+
+      <AdminStatusToast state={toast} onClear={clearToast} />
     </form>
   );
 }

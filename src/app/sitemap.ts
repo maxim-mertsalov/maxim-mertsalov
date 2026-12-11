@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import data from "@content/about_db.json";
+import { getVisibleProjects } from "@/lib/content";
 import { siteConfig } from "@/lib/site";
 
 type FileNode = {
@@ -36,8 +37,10 @@ function collectAboutEntries(nodes: AboutNode[]): MetadataRoute.Sitemap {
   return entries;
 }
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const now = new Date();
+  const visibleProjects = await getVisibleProjects();
+
   const staticUrls: MetadataRoute.Sitemap = [
     { url: baseUrl, lastModified: now },
     { url: `${baseUrl}/about`, lastModified: now },
@@ -45,5 +48,14 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${baseUrl}/contact`, lastModified: now },
   ];
 
-  return [...staticUrls, ...collectAboutEntries(data as AboutNode[])];
+  const projectUrls: MetadataRoute.Sitemap = visibleProjects.map((project) => ({
+    url: `${baseUrl}/projects/${project.slug}`,
+    lastModified: project.githubPushedAt ? new Date(project.githubPushedAt) : now,
+  }));
+
+  return [
+    ...staticUrls,
+    ...projectUrls,
+    ...collectAboutEntries(data as AboutNode[]),
+  ];
 }

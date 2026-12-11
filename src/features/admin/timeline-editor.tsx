@@ -1,15 +1,20 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import {
   ArrowDown,
   ArrowUp,
   Eye,
   EyeOff,
+  Loader2,
   Plus,
   Save,
   Trash2,
 } from "lucide-react";
+import {
+  AdminStatusToast,
+  type ToastState,
+} from "@components/admin/status-toast";
 import { cn } from "@/lib/utils";
 
 export type AdminTimelineItem = {
@@ -45,7 +50,9 @@ export function TimelineEditor({
   const [editingId, setEditingId] = useState<number | null>(null);
   const [creating, setCreating] = useState(false);
   const [busyId, setBusyId] = useState<number | null>(null);
-  const [feedback, setFeedback] = useState<string | null>(null);
+  const [toast, setToast] = useState<ToastState>({ status: "idle" });
+
+  const clearToast = useCallback(() => setToast({ status: "idle" }), []);
 
   const [newEntry, setNewEntry] = useState({
     slug: "",
@@ -62,7 +69,7 @@ export function TimelineEditor({
 
   const saveEntry = async (entry: AdminTimelineItem) => {
     setBusyId(entry.id);
-    setFeedback(null);
+    setToast({ status: "saving", text: `Saving "${entry.title}"...` });
     try {
       const res = await fetch(`/api/admin/timeline/${entry.id}`, {
         method: "PATCH",
@@ -84,11 +91,13 @@ export function TimelineEditor({
       });
       if (!res.ok) {
         const data = (await res.json()) as { error?: string };
-        setFeedback(data.error ?? "Failed to update entry");
+        setToast({ status: "error", text: data.error ?? "Failed to update entry" });
         return;
       }
-      setFeedback(`Saved "${entry.title}"`);
+      setToast({ status: "saved", text: `Saved "${entry.title}"` });
       setEditingId(null);
+    } catch {
+      setToast({ status: "error", text: "Network error while saving." });
     } finally {
       setBusyId(null);
     }
@@ -111,31 +120,47 @@ export function TimelineEditor({
     const normalized = reordered.map((item, idx) => ({ ...item, sortOrder: idx }));
     setEntries(normalized);
 
-    await Promise.all(
-      [normalized[index], normalized[target]].map((item) =>
-        fetch(`/api/admin/timeline/${item.id}`, {
-          method: "PATCH",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ sortOrder: item.sortOrder }),
-        })
-      )
-    );
+    setToast({ status: "saving", text: "Saving timeline order..." });
+    try {
+      const results = await Promise.all(
+        [normalized[index], normalized[target]].map((item) =>
+          fetch(`/api/admin/timeline/${item.id}`, {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ sortOrder: item.sortOrder }),
+          })
+        )
+      );
+      if (results.every((r) => r.ok)) {
+        setToast({ status: "saved", text: "Timeline order saved" });
+      } else {
+        setToast({ status: "error", text: "Failed to save order" });
+      }
+    } catch {
+      setToast({ status: "error", text: "Network error while reordering." });
+    }
   };
 
   const removeEntry = async (id: number) => {
     setBusyId(id);
+    setToast({ status: "saving", text: "Deleting milestone..." });
     try {
       const res = await fetch(`/api/admin/timeline/${id}`, { method: "DELETE" });
       if (res.ok) {
         setEntries((prev) => prev.filter((item) => item.id !== id));
+        setToast({ status: "saved", text: "Milestone deleted" });
+      } else {
+        setToast({ status: "error", text: "Failed to delete milestone" });
       }
+    } catch {
+      setToast({ status: "error", text: "Network error while deleting." });
     } finally {
       setBusyId(null);
     }
   };
 
   const createEntry = async () => {
-    setFeedback(null);
+    setToast({ status: "saving", text: "Creating milestone..." });
     const slug =
       newEntry.slug.trim() ||
       newEntry.title
@@ -170,7 +195,7 @@ export function TimelineEditor({
 
     const payload = (await res.json()) as { entry?: AdminTimelineItem; error?: string };
     if (!res.ok || !payload.entry) {
-      setFeedback(payload.error ?? "Failed to create entry");
+      setToast({ status: "error", text: payload.error ?? "Failed to create entry" });
       return;
     }
 
@@ -188,7 +213,7 @@ export function TimelineEditor({
       highlightsText: "",
       stackText: "",
     });
-    setFeedback(`Created "${payload.entry.title}"`);
+    setToast({ status: "saved", text: `Created "${payload.entry.title}"` });
   };
 
   const patchLocal = (id: number, patch: Partial<AdminTimelineItem>) => {
@@ -216,12 +241,6 @@ export function TimelineEditor({
           <span>{creating ? "cancel" : "new milestone"}</span>
         </button>
       </div>
-
-      {feedback && (
-        <div className="border-border bg-bg text-fg-muted rounded-lg border px-4 py-2.5 text-xs">
-          {feedback}
-        </div>
-      )}
 
       {creating && (
         <div className="border-accent/50 bg-bg space-y-4 rounded-xl border p-5">
@@ -452,7 +471,11 @@ export function TimelineEditor({
                     onClick={() => saveEntry(entry)}
                     className="border-accent/60 bg-accent/15 text-fg hover:bg-accent/25 inline-flex cursor-pointer items-center gap-1.5 rounded-md border px-3.5 py-1.5 text-xs disabled:opacity-50"
                   >
-                    <Save className="text-accent h-3.5 w-3.5" />
+                    {busyId === entry.id ? (
+                      <Loader2 className="text-accent h-3.5 w-3.5 animate-spin" />
+                    ) : (
+                      <Save className="text-accent h-3.5 w-3.5" />
+                    )}
                     <span>{busyId === entry.id ? "saving..." : "save"}</span>
                   </button>
                 </div>
@@ -461,6 +484,8 @@ export function TimelineEditor({
           );
         })}
       </div>
+
+      <AdminStatusToast state={toast} onClear={clearToast} />
     </div>
   );
 }
