@@ -70,8 +70,6 @@ export function AdminShell({ session, unreadCount, children }: AdminShellProps) 
       label: "about files",
       href: "/admin/about",
       icon: <FileCode2 className="h-4 w-4" />,
-      disabled: true,
-      soon: "stage 4",
     },
     {
       label: "resume",

@@ -1,15 +1,14 @@
-import './contact.scss'
-import ContactClient from './contact-client'
+import type { Metadata } from "next";
+import { ContactWorkspace } from "@/features/contact/contact-workspace";
+import { getSiteProfile } from "@/lib/content";
 
-export const metadata = {
-  title: "Contact Me"
-}
+export const metadata: Metadata = {
+  title: "Contact",
+  description:
+    "Reach out to Maksym Mertsalov via direct message, email, LinkedIn, or Telegram.",
+};
 
-export default function ContactPage() {
-  
-  return (
-    <>
-      <ContactClient/>
-    </>
-  )
+export default async function ContactPage() {
+  const profile = await getSiteProfile();
+  return <ContactWorkspace profile={profile} />;
 }
