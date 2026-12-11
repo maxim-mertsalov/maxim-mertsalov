@@ -1,0 +1,27 @@
+export const siteConfig = {
+  name: "Maksym Mertsalov",
+  alternateName: "Maxim Mertsalov",
+  handle: "maxim-mertsalov",
+  role: "Backend & Systems Engineer",
+  tagline: "Rust, Linux internals, bare-metal embedded & IoT infrastructure.",
+  location: "Bratislava, Slovakia",
+  timezone: "Europe/Bratislava",
+  baseUrl: "https://maxim-mertsalov.vercel.app",
+  email: "maksym.mertsalov@gmail.com",
+  phone: "+421 952 205 985",
+  githubUsername: "maxim-mertsalov",
+  githubOrgs: ["genubar"],
+  links: {
+    github: "https://github.com/maxim-mertsalov",
+    genubar: "https://github.com/genubar",
+    linkedin: "https://www.linkedin.com/in/maksym-mertsalov/",
+    telegram: "https://t.me/maxmertsalov",
+    instagram: "https://www.instagram.com/max.mertsalov/",
+  },
+  nav: [
+    { label: "_hello", href: "/" },
+    { label: "_about_me", href: "/about" },
+    { label: "_projects", href: "/projects" },
+  ],
+  contactNav: { label: "_contact_me", href: "/contact" },
+} as const;
