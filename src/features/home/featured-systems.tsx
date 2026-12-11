@@ -98,9 +98,10 @@ export function FeaturedSystems({ projects }: { projects: FeaturedSystem[] }) {
                   </span>
                   <ShellLink
                     href={`/projects/${project.slug}`}
-                    className="text-fg-subtle hover:text-fg text-[11px] transition-colors"
+                    className="text-fg-subtle hover:text-fg inline-flex items-center gap-1 text-[11px] transition-colors"
                   >
-                    _details →
+                    <span>_details</span>
+                    <ArrowRight className="h-3 w-3" />
                   </ShellLink>
                 </div>
               </div>

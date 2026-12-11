@@ -303,14 +303,41 @@ const INITIAL_PROJECTS = [
 
 const INITIAL_ABOUT_FILES = [
   {
+    slug: "README.md",
+    folder: "root",
+    title: "README.md",
+    language: "md",
+    sourceMode: "custom",
+    content: `# Maksym Mertsalov
+
+Backend & Systems Software Engineer based in Bratislava, Slovakia.
+Working on IoT systems at Orange Slovensko and studying Informatics at FIIT STU.
+
+## Directory Map
+- \`work/profile.rs\` — structured profile generated live from the database
+- \`work/stack.toml\` — languages, systems, and tooling config
+- \`work/timeline.log\` — git-log career & project history
+- \`work/principles.md\` — how I think about architecture and code
+- \`personal/setup.json\` — hardware, OS, and spoken languages
+- \`personal/hobbies.md\` — music, atmospheric games, and interests`,
+    notes: [],
+    sortOrder: 0,
+  },
+  {
     slug: "work/profile.rs",
     folder: "work",
     title: "profile.rs",
     language: "rust",
     sourceMode: "generated",
     content: "",
-    notes: [],
-    sortOrder: 0,
+    notes: [
+      {
+        line: 16,
+        label: "overview",
+        body: "Core profile data synced across the portfolio and resume.",
+      },
+    ],
+    sortOrder: 1,
   },
   {
     slug: "work/stack.toml",
@@ -320,7 +347,7 @@ const INITIAL_ABOUT_FILES = [
     sourceMode: "generated",
     content: "",
     notes: [],
-    sortOrder: 1,
+    sortOrder: 2,
   },
   {
     slug: "work/timeline.log",
@@ -330,7 +357,47 @@ const INITIAL_ABOUT_FILES = [
     sourceMode: "generated",
     content: "",
     notes: [],
-    sortOrder: 2,
+    sortOrder: 3,
+  },
+  {
+    slug: "work/principles.md",
+    folder: "work",
+    title: "principles.md",
+    language: "md",
+    sourceMode: "custom",
+    content: `# Engineering Principles
+
+- **Pragmatic architecture over hype:** pick the simplest structure that stays predictable, testable, and fast.
+- **Systems-level curiosity:** understand what happens under the hood — memory layout, IPC, binary framing, network packets.
+- **Modular boundaries:** split responsibilities cleanly so every component can be reasoned about on its own.
+- **Reliability first:** explicit state machines, strict types, and unit tests on protocol boundaries.`,
+    notes: [],
+    sortOrder: 4,
+  },
+  {
+    slug: "personal/setup.json",
+    folder: "personal",
+    title: "setup.json",
+    language: "json",
+    sourceMode: "custom",
+    content: `{
+  "location": "Bratislava, Slovakia",
+  "origin": "Ukraine",
+  "machines": {
+    "daily": "MacBook (portable dev & daily work)",
+    "systems": "Lenovo laptop (Linux / Windows dual-boot — Linux for systems work)"
+  },
+  "languages": {
+    "Russian": "Native",
+    "Ukrainian": "Native",
+    "English": "Intermediate -> targeting B2/C1",
+    "Slovak": "Elementary",
+    "Chinese": "Beginner (HSK 1)"
+  },
+  "learning_next": ["C++", "Cybersecurity & Reverse Engineering"]
+}`,
+    notes: [],
+    sortOrder: 5,
   },
   {
     slug: "personal/hobbies.md",
@@ -340,27 +407,12 @@ const INITIAL_ABOUT_FILES = [
     sourceMode: "custom",
     content: `# Beyond Code
 
-- Music: learning piano and guitar basics — enjoying the slow, steady rhythm of practice.
-- Games: atmospheric worlds with strong lore like Hollow Knight and the Metro series (2033, Last Light, Exodus).
-- Languages & Travel: improving English toward B2/C1, learning Chinese foundations (HSK 1), interested in Asia and student exchanges.
-- Hardware & Strategy: chess, Linux customization, and electronics tinkering.`,
+- **Music:** exploring piano and guitar basics — enjoying the slow, steady rhythm of learning chords and simple melodies.
+- **Games:** drawn to worlds with strong atmosphere and lore — Hollow Knight and the Metro trilogy (2033, Last Light, Exodus).
+- **Languages & Travel:** learning Chinese (HSK 1), interested in Asia, student exchanges, and chess.
+- **Tinkering:** Linux desktop customization, hardware experiments, and building small CLI tools.`,
     notes: [],
-    sortOrder: 3,
-  },
-  {
-    slug: "README.md",
-    folder: "root",
-    title: "README.md",
-    language: "md",
-    sourceMode: "custom",
-    content: `# Maksym Mertsalov
-
-Backend & Systems Software Engineer based in Bratislava, Slovakia.
-Currently working on IoT systems at Orange Slovensko and studying Informatics at FIIT STU.
-
-Browse the sidebar files to inspect my stack, engineering timeline, and personal notes.`,
-    notes: [],
-    sortOrder: 4,
+    sortOrder: 6,
   },
 ];
 

@@ -95,7 +95,7 @@ export default async function AdminOverviewPage() {
         {[
           { label: "Timeline", value: stats.timeline, href: "/admin/timeline" },
           { label: "Projects", value: stats.projects, href: "/admin/projects" },
-          { label: "About files", value: stats.about },
+          { label: "About files", value: stats.about, href: "/admin/about" },
           { label: "Resumes", value: stats.resumes },
           {
             label: "Unread inbox",
