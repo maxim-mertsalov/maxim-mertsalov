@@ -1,12 +1,13 @@
 import { Cpu } from "lucide-react";
+import type { SkillGroup } from "@/db/schema";
 import type { GitHubOverview } from "@/lib/github";
-import { STACK_SECTIONS } from "./data";
 
 type StackMatrixProps = {
+  skillGroups: SkillGroup[];
   github: GitHubOverview;
 };
 
-export function StackMatrix({ github }: StackMatrixProps) {
+export function StackMatrix({ skillGroups, github }: StackMatrixProps) {
   return (
     <section id="stack" className="border-border border-t" aria-label="Tech stack">
       <div className="mx-auto w-full max-w-[1156px] px-5 py-20 md:px-8">
@@ -27,7 +28,7 @@ export function StackMatrix({ github }: StackMatrixProps) {
         </div>
 
         <div className="mt-8 grid grid-cols-1 gap-5 md:grid-cols-2">
-          {STACK_SECTIONS.map((group) => (
+          {skillGroups.map((group) => (
             <div
               key={group.section}
               className="border-border bg-bg rounded-xl border p-5"

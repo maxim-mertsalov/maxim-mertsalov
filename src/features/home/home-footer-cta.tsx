@@ -1,8 +1,8 @@
 import { ArrowUpRight, Mail, Terminal } from "lucide-react";
-import { siteConfig } from "@/lib/site";
+import type { PublicProfile } from "@/lib/content";
 import { ShellLink } from "@components/shell/shell-link";
 
-export function HomeFooterCta() {
+export function HomeFooterCta({ profile }: { profile: PublicProfile }) {
   return (
     <footer className="border-border bg-bg border-t">
       <div className="mx-auto w-full max-w-[1156px] px-5 py-16 md:px-8">
@@ -41,12 +41,12 @@ export function HomeFooterCta() {
 
         <div className="text-fg-subtle mt-10 flex flex-col items-start justify-between gap-4 text-xs sm:flex-row sm:items-center">
           <span>
-            {siteConfig.name} · {siteConfig.location}
+            {profile.name} · {profile.location}
           </span>
 
           <div className="flex flex-wrap items-center gap-4">
             <a
-              href={siteConfig.links.github}
+              href={profile.links.github}
               target="_blank"
               rel="noopener noreferrer"
               className="hover:text-fg inline-flex items-center gap-1 transition-colors"
@@ -55,7 +55,7 @@ export function HomeFooterCta() {
               <ArrowUpRight className="h-3 w-3" />
             </a>
             <a
-              href={siteConfig.links.linkedin}
+              href={profile.links.linkedin}
               target="_blank"
               rel="noopener noreferrer"
               className="hover:text-fg inline-flex items-center gap-1 transition-colors"
@@ -64,7 +64,7 @@ export function HomeFooterCta() {
               <ArrowUpRight className="h-3 w-3" />
             </a>
             <a
-              href={siteConfig.links.telegram}
+              href={profile.links.telegram}
               target="_blank"
               rel="noopener noreferrer"
               className="hover:text-fg inline-flex items-center gap-1 transition-colors"

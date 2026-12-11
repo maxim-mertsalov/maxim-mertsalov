@@ -1,11 +1,11 @@
 "use client";
 
 import { ArrowDown, ArrowUpRight, FolderGit2, User } from "lucide-react";
-import { siteConfig } from "@/lib/site";
+import type { PublicProfile } from "@/lib/content";
 import { ShellLink } from "@components/shell/shell-link";
 import { InteractiveTerminal } from "./interactive-terminal";
 
-export function HeroSection() {
+export function HeroSection({ profile }: { profile: PublicProfile }) {
   const scrollToContent = () => {
     const el = document.getElementById("telemetry");
     el?.scrollIntoView({ behavior: "smooth" });
@@ -17,24 +17,21 @@ export function HeroSection() {
         <div>
           <p className="text-fg-muted text-sm">Hi all. I am</p>
           <h1 className="text-fg mt-2 text-4xl font-normal tracking-tight sm:text-5xl">
-            {siteConfig.name}
+            {profile.name}
           </h1>
           <h2 className="text-blue mt-3 text-xl font-normal sm:text-2xl">
-            &gt; {siteConfig.role}
+            &gt; {profile.role}
           </h2>
 
           <p className="text-fg-muted mt-5 max-w-lg text-sm leading-relaxed">
-            {siteConfig.tagline} Building lean backend services, binary protocol
+            {profile.tagline} Building lean backend services, binary protocol
             decoders, bare-metal firmware, and Linux desktop tools.
           </p>
 
           <div className="mt-8 space-y-1.5 text-xs sm:text-sm">
             <p className="text-fg-subtle">
               {"// "}explore my background on{" "}
-              <ShellLink
-                href="/about"
-                className="text-blue hover:underline"
-              >
+              <ShellLink href="/about" className="text-blue hover:underline">
                 _about_me
               </ShellLink>
             </p>
@@ -46,12 +43,12 @@ export function HeroSection() {
               <span className="text-fg">githubLink</span>{" "}
               <span className="text-fg-subtle">=</span>{" "}
               <a
-                href={siteConfig.links.github}
+                href={profile.links.github}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="text-accent mt-0.5 block pl-4 break-words hover:underline sm:mt-0 sm:inline sm:pl-0"
               >
-                &quot;{siteConfig.links.github}&quot;
+                &quot;{profile.links.github}&quot;
               </a>
             </p>
           </div>
@@ -74,7 +71,7 @@ export function HeroSection() {
             </ShellLink>
 
             <a
-              href={siteConfig.links.linkedin}
+              href={profile.links.linkedin}
               target="_blank"
               rel="noopener noreferrer"
               className="text-fg-muted hover:text-fg inline-flex items-center gap-1 px-2 py-2 text-xs transition-colors"
@@ -86,7 +83,7 @@ export function HeroSection() {
         </div>
 
         <div className="w-full">
-          <InteractiveTerminal />
+          <InteractiveTerminal profile={profile} />
         </div>
       </div>
 
@@ -100,7 +97,11 @@ export function HeroSection() {
           <span>scroll to expand</span>
         </button>
         <span className="hidden sm:inline">
-          press <kbd className="border-border bg-bg rounded border px-1.5 py-0.5 text-[10px]">⌘K</kbd> anywhere
+          press{" "}
+          <kbd className="border-border bg-bg rounded border px-1.5 py-0.5 text-[10px]">
+            ⌘K
+          </kbd>{" "}
+          anywhere
         </span>
       </div>
     </section>
