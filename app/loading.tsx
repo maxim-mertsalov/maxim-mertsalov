@@ -1,8 +1,4 @@
 
-export const metadata = {
-    title: "Loading..."
-  }
-
 export default function Loading() {
     return (<div className="loader-wr">
         {/* <h2>Loading...</h2>

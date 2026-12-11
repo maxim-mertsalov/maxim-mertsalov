@@ -1,4 +1,3 @@
-import Link from 'next/link'
 import { SpecLink } from '@components/btn/link'
  
 export const metadata = {

@@ -1,28 +1,53 @@
-import { NextRequest, NextResponse } from "next/server"
-import { readFileSync } from 'fs'
-// import main from "../../../about/personal/main.md"
+import { readFileSync } from "fs";
+import path from "path";
+import { NextRequest, NextResponse } from "next/server";
+import aboutDb from "@/about/about_db.json";
+
+type AboutNode =
+  | { type: "file"; path: string }
+  | { type: "folder"; items?: AboutNode[] };
+
+const ABOUT_ROOT = path.resolve(process.cwd(), "about");
+
+function collectAllowedPaths(nodes: AboutNode[]): Set<string> {
+  const paths = new Set<string>();
+  for (const node of nodes) {
+    if (node.type === "file" && node.path) {
+      paths.add(node.path);
+    } else if (node.type === "folder" && node.items) {
+      for (const p of collectAllowedPaths(node.items)) {
+        paths.add(p);
+      }
+    }
+  }
+  return paths;
+}
+
+const ALLOWED_PATHS = collectAllowedPaths(aboutDb as AboutNode[]);
 
 export async function GET(request: NextRequest) {
-    const searchParams = request.nextUrl.searchParams;
+  const directory = request.nextUrl.searchParams.get("dir");
 
-    let directory = searchParams.get('dir');
+  if (!directory) {
+    return NextResponse.json(
+      { error: "Missing required parameter: dir" },
+      { status: 400 }
+    );
+  }
 
-    if (!directory) {
-        return NextResponse.json({error: "missed required fields", status: 400});
-    }
+  if (!ALLOWED_PATHS.has(directory)) {
+    return NextResponse.json({ error: "File not allowed" }, { status: 403 });
+  }
 
-    const dir_link = `${process.cwd()}/about/${directory}`
-    console.log(dir_link)
+  const resolved = path.resolve(ABOUT_ROOT, directory);
+  if (!resolved.startsWith(ABOUT_ROOT + path.sep)) {
+    return NextResponse.json({ error: "Invalid path" }, { status: 403 });
+  }
 
-    try {
-        const data = readFileSync(dir_link, 'utf8');
-        return NextResponse.json({status: 200, data: data});
-    } catch (error) {
-        return NextResponse.json({status: 400, error: error});
-    }
-
-    
-    
-
-    // return NextResponse.json({status: 200, data: fileData});
+  try {
+    const data = readFileSync(resolved, "utf8");
+    return NextResponse.json({ data }, { status: 200 });
+  } catch {
+    return NextResponse.json({ error: "File not found" }, { status: 404 });
+  }
 }

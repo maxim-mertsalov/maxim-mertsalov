@@ -1,94 +1,49 @@
-import data from "@/about/about_db.json"
+import type { MetadataRoute } from "next";
+import data from "@/about/about_db.json";
 import { siteData } from "./config";
+
+type FileNode = {
+  type: "file";
+  title: string;
+  lang?: string;
+  path?: string;
+};
+
+type FolderNode = {
+  type: "folder";
+  title: string;
+  items?: AboutNode[];
+};
+
+type AboutNode = FileNode | FolderNode;
 
 const baseUrl = siteData.baseUrl;
 
-export default async function sitemap(){
+function collectAboutEntries(nodes: AboutNode[]): MetadataRoute.Sitemap {
+  const entries: MetadataRoute.Sitemap = [];
 
-    // const aboutArticles = data.map(cat => (
-    //     cat.map(el => ({
-    //         url:`${baseUrl}/about?cat=${data.indexOf(cat)}&amp;file=${el.title}`,
-    //         lastModified: new Date()
-    //     }))
-    // ));
-
-    // const aboutArticlesFiltered = [...aboutArticles[0], ...aboutArticles[1], ...aboutArticles[2]]
-
-    let artData: any[] = []
-
-    const articleData = parceAboutData(data as any)
-    const articleDataParced =  articleData?.map((el: any) => {
-        if (el.length > 0) {
-            el.map((arr: any) => {
-                artData.push({
-                    url: arr.url,
-                    lastModified: arr.lastModified
-                })
-            })
-        }
-        else{
-            
-            artData.push({
-                url: el.url,
-                lastModified: el.lastModified
-            })
-
-            
-        }
-    })
-
-    const staticUrls = [
-        {
-            url: `${baseUrl}`,
-            lastModified: new Date()
-        },
-        {
-            url: `${baseUrl}/about`,
-            lastModified: new Date()
-        },
-        {
-            url: `${baseUrl}/projects`,
-            lastModified: new Date()
-        },
-        {
-            url: `${baseUrl}/contact`,
-            lastModified: new Date()
-        },
-    ]
-    // console.log([...staticUrls, ...artData])
-
-    return[
-        ...staticUrls,
-        ...artData
-    ]
-}
-
-type FileType = {
-    type: "file"
-    title: string,
-    lang?: string,
-    path?: string
-}
-
-type FolderType = {
-    type: "folder",
-    title: string,
-    items?: (FolderType | FileType)[]
-}
-
-type SitemamElemType = {
-    url: string,
-    lastModified: Date
-}
-
-const parceAboutData = (list: (FileType|FolderType)[]) => {
-    if (list.length == 0) {
-        return;
+  for (const node of nodes) {
+    if (node.type === "file" && node.path) {
+      entries.push({
+        url: `${baseUrl}/about?file=${encodeURIComponent(node.path)}&title=${encodeURIComponent(node.title)}`,
+        lastModified: new Date(),
+      });
+    } else if (node.type === "folder" && node.items) {
+      entries.push(...collectAboutEntries(node.items));
     }
-    let parced_list: any[] = list.map(el => el.type == "file" ? ({
-        url: `${baseUrl}/about?file=${el.path}&amp;title=${el.title}`,
-        lastModified: new Date()
-    }) : parceAboutData(el.items as any))
+  }
 
-    return parced_list
+  return entries;
+}
+
+export default function sitemap(): MetadataRoute.Sitemap {
+  const now = new Date();
+  const staticUrls: MetadataRoute.Sitemap = [
+    { url: baseUrl, lastModified: now },
+    { url: `${baseUrl}/about`, lastModified: now },
+    { url: `${baseUrl}/projects`, lastModified: now },
+    { url: `${baseUrl}/contact`, lastModified: now },
+  ];
+
+  return [...staticUrls, ...collectAboutEntries(data as AboutNode[])];
 }

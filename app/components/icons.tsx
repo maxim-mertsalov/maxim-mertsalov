@@ -6,7 +6,7 @@ type Props = {
 }
 
 const Icon = (props: Props) => {
-    let size = props.size || 16;
+    const size = props.size || 16;
 
     switch (props.name) {
         case "file":

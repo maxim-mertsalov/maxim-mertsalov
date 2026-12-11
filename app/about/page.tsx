@@ -1,3 +1,4 @@
+import { Suspense } from 'react'
 import { Metadata } from 'next'
 import AboutClient from './about-client'
 import './about.scss'
@@ -7,5 +8,9 @@ export const metadata: Metadata = {
 }
 
 export default function AboutPage() {
-  return (<AboutClient/>)
+  return (
+    <Suspense>
+      <AboutClient />
+    </Suspense>
+  )
 }

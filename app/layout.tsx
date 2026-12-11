@@ -2,10 +2,12 @@ import type { Metadata } from "next";
 import { Fira_Code } from "next/font/google";
 import "./globals.scss";
 import { Header } from "@components/header/header";
+import { siteData } from "./config";
 
 const fira_code = Fira_Code({ subsets: ['latin'] })
 
 export const metadata: Metadata = {
+  metadataBase: new URL(siteData.baseUrl),
   title: {
     default: 'Maxim Mertsalov portfolio website',
     template: '%s | Maxim Mertsalov'
@@ -20,11 +22,7 @@ export const metadata: Metadata = {
     locale: "en"
   },
   verification: {
-    google: "google-site-verification=7jDV39ogN1lCnxOb6tD4vSRVOlmtemM0pnc_8vz_V_k"
-    //<meta name="google-site-verification" content="7jDV39ogN1lCnxOb6tD4vSRVOlmtemM0pnc_8vz_V_k" />
-  },
-  other: {
-    "google-site-verification": "7jDV39ogN1lCnxOb6tD4vSRVOlmtemM0pnc_8vz_V_k"
+    google: "7jDV39ogN1lCnxOb6tD4vSRVOlmtemM0pnc_8vz_V_k"
   },
   keywords: ["Maxim Mertsalov", "Fullstack", "website", "developer", "webdeveloper", "webdevelopment", "web","fullstack web development", "create website", "buy website", "web servises", "nextjs", "reactjs", "rust", "contact form", "website automatisation", "website integration", "frontend web development", "backend web development", "web programming", "web development services"],
 };

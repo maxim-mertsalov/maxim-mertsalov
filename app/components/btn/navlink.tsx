@@ -22,7 +22,7 @@ export const NavLink = ({ href, exact=true, children, onClick }: NavLinkType) =>
   const isActive = exact ? pathname === href : pathname.startsWith(href);
 
   return (
-    <Link href={href} onClick={onClick} className={`${isActive && "active"}`}>
+    <Link href={href} onClick={onClick} className={isActive ? "active" : undefined}>
       {children}
     </Link>
   );
