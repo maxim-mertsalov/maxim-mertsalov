@@ -44,6 +44,7 @@ export function WindowShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
   const isHome = pathname === "/";
+  const isAdmin = pathname.startsWith("/admin");
 
   const frameRef = useRef<HTMLDivElement>(null);
   const timersRef = useRef<number[]>([]);
@@ -98,6 +99,7 @@ export function WindowShell({ children }: { children: React.ReactNode }) {
   }, [isHome]);
 
   useEffect(() => {
+    if (isAdmin) return;
     const onKeyDown = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
@@ -107,7 +109,7 @@ export function WindowShell({ children }: { children: React.ReactNode }) {
 
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, []);
+  }, [isAdmin]);
 
   useEffect(() => {
     return () => clearTimers();
@@ -175,6 +177,10 @@ export function WindowShell({ children }: { children: React.ReactNode }) {
     }),
     [navigateTo, openCommandPalette, isHome, isExpanded, pendingHref]
   );
+
+  if (isAdmin) {
+    return <>{children}</>;
+  }
 
   return (
     <ShellContext.Provider value={contextValue}>
