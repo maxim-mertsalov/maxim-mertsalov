@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Fira_Code } from "next/font/google";
 import "./globals.css";
-import { Header } from "@components/header/header";
+import { WindowShell } from "@components/shell/window-shell";
 import { siteConfig } from "@/lib/site";
 
 const firaCode = Fira_Code({
@@ -50,11 +50,8 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className={firaCode.variable}>
-      <body className="font-mono">
-        <div className="body">
-          <Header />
-          <main>{children}</main>
-        </div>
+      <body className="font-mono antialiased">
+        <WindowShell>{children}</WindowShell>
       </body>
     </html>
   );
