@@ -319,7 +319,9 @@ Working on IoT systems at Orange Slovensko and studying Informatics at FIIT STU.
 - \`work/timeline.log\` — git-log career & project history
 - \`work/principles.md\` — how I think about architecture and code
 - \`personal/setup.json\` — hardware, OS, and spoken languages
-- \`personal/hobbies.md\` — music, atmospheric games, and interests`,
+- \`personal/hobbies.md\` — music, atmospheric games, and interests
+- \`personal/roadmap.md\` — what I am deepening and exploring next
+- \`CREDITS.md\` — acknowledgements and tech stack`,
     notes: [],
     sortOrder: 0,
   },
@@ -413,6 +415,43 @@ Working on IoT systems at Orange Slovensko and studying Informatics at FIIT STU.
 - **Tinkering:** Linux desktop customization, hardware experiments, and building small CLI tools.`,
     notes: [],
     sortOrder: 6,
+  },
+  {
+    slug: "personal/roadmap.md",
+    folder: "personal",
+    title: "roadmap.md",
+    language: "md",
+    sourceMode: "custom",
+    content: `# Roadmap
+
+## Engineering
+- Deepen Rust skills across Linux internals, async I/O, and bare-metal \`no_std\` firmware.
+- Pick up C++ for low-level systems and cross-ecosystem tooling.
+- Explore cybersecurity fundamentals and reverse engineering.
+
+## Study & Languages
+- Complete BSc in Informatics at FIIT STU while working on production IoT systems.
+- Push English toward B2/C1, keep building Slovak, and continue learning Chinese (HSK 1).`,
+    notes: [],
+    sortOrder: 7,
+  },
+  {
+    slug: "CREDITS.md",
+    folder: "root",
+    title: "CREDITS.md",
+    language: "md",
+    sourceMode: "custom",
+    content: `# Credits
+
+The original floating window frame idea was inspired by WindFleuret's portfolio.
+The layout, palette, interactive terminal, and architecture were built from scratch.
+
+## Stack
+- **Framework:** Next.js 16, React 19, TypeScript
+- **Styling:** Tailwind CSS v4, Fira Code, Lucide icons
+- **Data & Highlighting:** Neon Postgres, Drizzle ORM, Shiki`,
+    notes: [],
+    sortOrder: 8,
   },
 ];
 

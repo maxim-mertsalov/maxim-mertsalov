@@ -2,10 +2,13 @@
 
 import Link from "next/link";
 import { ArrowUpRight, GitCommitHorizontal, MapPin, Radio } from "lucide-react";
-import { SimpleMarkdown } from "@components/markdown/simple-markdown";
 import type { PublicProfile } from "@/lib/content";
 import type { TimelineEntry } from "@/features/home/data";
 import type { PreparedAboutFile } from "./about-workspace";
+import { CodeOutlinePreview } from "./previews/code-outline";
+import { JsonInspector } from "./previews/json-inspector";
+import { MarkdownPreview } from "./previews/markdown-preview";
+import { TomlPreview } from "./previews/toml-preview";
 
 export function AboutPreviewPanel({
   file,
@@ -133,60 +136,22 @@ export function AboutPreviewPanel({
   }
 
   if (file.language === "md" || file.language === "markdown") {
-    return (
-      <div className="border-border bg-bg rounded-xl border p-5">
-        <SimpleMarkdown content={file.rawContent} />
-      </div>
-    );
+    return <MarkdownPreview content={file.rawContent} />;
+  }
+
+  if (file.language === "json") {
+    return <JsonInspector content={file.rawContent} />;
+  }
+
+  if (file.language === "toml") {
+    return <TomlPreview content={file.rawContent} />;
   }
 
   return (
-    <div className="space-y-4 text-xs">
-      <div className="border-border bg-bg rounded-xl border p-4">
-        <div className="text-fg-subtle text-[11px]">file metadata</div>
-        <div className="mt-2 space-y-1.5">
-          <div className="flex justify-between">
-            <span className="text-fg-muted">path</span>
-            <span className="text-fg">./{file.slug}</span>
-          </div>
-          <div className="flex justify-between">
-            <span className="text-fg-muted">language</span>
-            <span className="text-blue">{file.language}</span>
-          </div>
-          <div className="flex justify-between">
-            <span className="text-fg-muted">lines</span>
-            <span className="text-fg">{file.highlightedLines.length}</span>
-          </div>
-        </div>
-      </div>
-
-      {file.notes.length > 0 && (
-        <div className="border-border bg-bg space-y-2.5 rounded-xl border p-4">
-          <div className="text-accent text-[11px]">live notes</div>
-          {file.notes.map((note, idx) => (
-            <div
-              key={idx}
-              className="border-border bg-surface rounded-md border p-3"
-            >
-              <div className="flex items-center justify-between text-[11px]">
-                <span className="text-fg">{note.label}</span>
-                <span className="text-fg-subtle">line {note.line}</span>
-              </div>
-              <p className="text-fg-muted mt-1 leading-relaxed">{note.body}</p>
-              {note.href && (
-                <a
-                  href={note.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-blue mt-1.5 inline-flex items-center gap-1 hover:underline"
-                >
-                  open link <ArrowUpRight className="h-3 w-3" />
-                </a>
-              )}
-            </div>
-          ))}
-        </div>
-      )}
-    </div>
+    <CodeOutlinePreview
+      content={file.rawContent}
+      language={file.language}
+      notes={file.notes}
+    />
   );
 }
