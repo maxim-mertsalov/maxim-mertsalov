@@ -32,21 +32,31 @@ export function FeaturedSystems({ projects }: { projects: FeaturedSystem[] }) {
 
         <div className="mt-8 grid grid-cols-1 gap-5 md:grid-cols-3">
           {projects.map((project) => (
-            <a
+            <div
               key={project.slug}
-              href={project.href}
-              target="_blank"
-              rel="noopener noreferrer"
               className="group border-border bg-bg hover:border-fg-subtle flex flex-col justify-between rounded-xl border p-5 transition-colors"
             >
               <div>
                 <div className="flex items-center justify-between gap-2 text-xs">
                   <span className="text-fg-subtle truncate">{project.repo}</span>
-                  <ArrowUpRight className="text-fg-subtle group-hover:text-fg h-4 w-4 shrink-0 transition-colors" />
+                  {project.href.startsWith("http") && (
+                    <a
+                      href={project.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-fg-subtle hover:text-fg shrink-0 transition-colors"
+                      aria-label={`Open ${project.title} on GitHub`}
+                    >
+                      <ArrowUpRight className="h-4 w-4" />
+                    </a>
+                  )}
                 </div>
 
                 <div className="mt-3 flex items-start justify-between gap-2">
-                  <h3 className="text-fg group-hover:text-blue text-base font-normal leading-snug transition-colors">
+                  <ShellLink
+                    href={`/projects/${project.slug}`}
+                    className="text-fg group-hover:text-blue text-base font-normal leading-snug transition-colors"
+                  >
                     {project.titlePrefix ? (
                       <>
                         <span className="block">{project.titlePrefix}</span>
@@ -55,7 +65,7 @@ export function FeaturedSystems({ projects }: { projects: FeaturedSystem[] }) {
                     ) : (
                       project.title
                     )}
-                  </h3>
+                  </ShellLink>
                   <span className="border-border bg-surface text-fg-muted shrink-0 whitespace-nowrap rounded border px-1.5 py-0.5 text-[10px]">
                     {project.status}
                   </span>
@@ -78,15 +88,23 @@ export function FeaturedSystems({ projects }: { projects: FeaturedSystem[] }) {
                   ))}
                 </div>
 
-                <div className="border-border/70 text-fg-muted flex items-center gap-2 border-t pt-3 text-xs">
-                  <span
-                    className="h-2.5 w-2.5 rounded-full"
-                    style={{ backgroundColor: project.languageColor }}
-                  />
-                  <span>{project.language}</span>
+                <div className="border-border/70 text-fg-muted flex items-center justify-between gap-2 border-t pt-3 text-xs">
+                  <span className="inline-flex items-center gap-2">
+                    <span
+                      className="h-2.5 w-2.5 rounded-full"
+                      style={{ backgroundColor: project.languageColor }}
+                    />
+                    <span>{project.language}</span>
+                  </span>
+                  <ShellLink
+                    href={`/projects/${project.slug}`}
+                    className="text-fg-subtle hover:text-fg text-[11px] transition-colors"
+                  >
+                    _details →
+                  </ShellLink>
                 </div>
               </div>
-            </a>
+            </div>
           ))}
         </div>
       </div>

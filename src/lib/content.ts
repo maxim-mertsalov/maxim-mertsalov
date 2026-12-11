@@ -171,6 +171,104 @@ const fetchCachedFeaturedProjects = unstable_cache(
   { tags: ["projects"], revalidate: 3600 }
 );
 
+export type PublicProject = {
+  id: number;
+  slug: string;
+  githubFullName: string | null;
+  title: string;
+  titlePrefix: string | null;
+  summary: string;
+  content: string | null;
+  categories: string[];
+  stack: string[];
+  language: string | null;
+  languageColor: string | null;
+  status: string;
+  period: string | null;
+  repoUrl: string | null;
+  liveUrl: string | null;
+  previewImage: string | null;
+  stars: number;
+  forks: number;
+  githubPushedAt: string | null;
+  readmeRaw: string | null;
+  resumeBullets: string[];
+  featured: boolean;
+  sortOrder: number;
+};
+
+const FALLBACK_PROJECTS: PublicProject[] = FEATURED_SYSTEMS.map((item, idx) => ({
+  id: idx + 1,
+  slug: item.slug,
+  githubFullName: item.repo,
+  title: item.title,
+  titlePrefix: item.titlePrefix ?? null,
+  summary: item.summary,
+  content: null,
+  categories: ["systems"],
+  stack: item.stack,
+  language: item.language,
+  languageColor: item.languageColor,
+  status: item.status,
+  period: null,
+  repoUrl: item.href,
+  liveUrl: null,
+  previewImage: null,
+  stars: 0,
+  forks: 0,
+  githubPushedAt: null,
+  readmeRaw: null,
+  resumeBullets: [],
+  featured: true,
+  sortOrder: idx,
+}));
+
+const fetchCachedVisibleProjects = unstable_cache(
+  async (): Promise<PublicProject[]> => {
+    if (!isDatabaseConfigured()) return FALLBACK_PROJECTS;
+    try {
+      const db = getDb();
+      const rows = await db
+        .select()
+        .from(projects)
+        .where(eq(projects.visible, true))
+        .orderBy(asc(projects.sortOrder), asc(projects.id));
+
+      if (rows.length === 0) return FALLBACK_PROJECTS;
+
+      return rows.map((row) => ({
+        id: row.id,
+        slug: row.slug,
+        githubFullName: row.githubFullName,
+        title: row.title,
+        titlePrefix: row.titlePrefix,
+        summary: row.summary,
+        content: row.content,
+        categories: row.categories,
+        stack: row.stack,
+        language: row.language,
+        languageColor: row.languageColor,
+        status: row.status,
+        period: row.period,
+        repoUrl: row.repoUrl,
+        liveUrl: row.liveUrl,
+        previewImage: row.previewImage,
+        stars: row.stars,
+        forks: row.forks,
+        githubPushedAt: row.githubPushedAt ? row.githubPushedAt.toISOString() : null,
+        readmeRaw: row.readmeRaw,
+        resumeBullets: row.resumeBullets,
+        featured: row.featured,
+        sortOrder: row.sortOrder,
+      }));
+    } catch {
+      return FALLBACK_PROJECTS;
+    }
+  },
+  ["visible-projects"],
+  { tags: ["projects"], revalidate: 3600 }
+);
+
 export async function getSiteProfile(): Promise<PublicProfile> {
   return fetchCachedProfile();
 }
@@ -181,4 +279,15 @@ export async function getVisibleTimeline(): Promise<TimelineEntry[]> {
 
 export async function getFeaturedProjects(): Promise<FeaturedSystem[]> {
   return fetchCachedFeaturedProjects();
+}
+
+export async function getVisibleProjects(): Promise<PublicProject[]> {
+  return fetchCachedVisibleProjects();
+}
+
+export async function getProjectBySlug(
+  slug: string
+): Promise<PublicProject | null> {
+  const all = await fetchCachedVisibleProjects();
+  return all.find((p) => p.slug === slug) ?? null;
 }
