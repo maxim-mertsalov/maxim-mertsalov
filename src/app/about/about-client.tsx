@@ -2,10 +2,10 @@
 
 import React, { useEffect, useState } from "react";
 import clsx from "clsx";
-import data from "@/about/about_db.json";
+import data from "@content/about_db.json";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import parse from "html-react-parser";
-import Icon from "../components/icons";
+import Icon from "@components/icons";
 
 type FileType = {
   type: "file";

@@ -1,7 +1,7 @@
 import { readFileSync } from "fs";
 import path from "path";
 import { NextRequest, NextResponse } from "next/server";
-import aboutDb from "@/about/about_db.json";
+import aboutDb from "@content/about_db.json";
 
 type AboutNode =
   | { type: "file"; path: string }

@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
-import data from "@/about/about_db.json";
-import { siteData } from "./config";
+import data from "@content/about_db.json";
+import { siteConfig } from "@/lib/site";
 
 type FileNode = {
   type: "file";
@@ -17,7 +17,7 @@ type FolderNode = {
 
 type AboutNode = FileNode | FolderNode;
 
-const baseUrl = siteData.baseUrl;
+const baseUrl = siteConfig.baseUrl;
 
 function collectAboutEntries(nodes: AboutNode[]): MetadataRoute.Sitemap {
   const entries: MetadataRoute.Sitemap = [];
