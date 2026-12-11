@@ -121,9 +121,18 @@
     border-top-right-radius: calc(16px * (1 - var(--e)));
   }
 
+  html:has(.window-frame--app),
+  body:has(.window-frame--app) {
+    height: 100dvh;
+    overflow: hidden;
+    overscroll-behavior: none;
+  }
+
   .window-frame--app {
-    margin: var(--frame-inset);
-    height: calc(100dvh - var(--frame-inset) * 2);
+    position: fixed;
+    inset: var(--frame-inset);
+    margin: 0;
+    height: auto;
     min-height: 0;
     border-radius: 16px;
     border: 1px solid var(--color-brd);
