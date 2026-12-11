@@ -65,8 +65,6 @@ export function AdminShell({ session, unreadCount, children }: AdminShellProps) 
       label: "projects",
       href: "/admin/projects",
       icon: <FolderGit2 className="h-4 w-4" />,
-      disabled: true,
-      soon: "stage 3",
     },
     {
       label: "about files",

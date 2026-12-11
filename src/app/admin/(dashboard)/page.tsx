@@ -94,7 +94,7 @@ export default async function AdminOverviewPage() {
       <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
         {[
           { label: "Timeline", value: stats.timeline, href: "/admin/timeline" },
-          { label: "Projects", value: stats.projects },
+          { label: "Projects", value: stats.projects, href: "/admin/projects" },
           { label: "About files", value: stats.about },
           { label: "Resumes", value: stats.resumes },
           {
