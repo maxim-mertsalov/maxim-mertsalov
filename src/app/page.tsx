@@ -1,112 +1,73 @@
-import './home.scss'
-import { SpecLink } from '@components/btn/link'
-import Script from "next/script";
+import { getGitHubOverview } from "@/lib/github";
+import { siteConfig } from "@/lib/site";
+import { HeroSection } from "@/features/home/hero-section";
+import { TelemetryStrip } from "@/features/home/telemetry-strip";
+import { CareerTimeline } from "@/features/home/career-timeline";
+import { FeaturedSystems } from "@/features/home/featured-systems";
+import { StackMatrix } from "@/features/home/stack-matrix";
+import { HomeFooterCta } from "@/features/home/home-footer-cta";
 
-export default function HomePage() {
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": `${siteConfig.baseUrl}/#website`,
+      url: siteConfig.baseUrl,
+      name: `${siteConfig.name} — ${siteConfig.role}`,
+      inLanguage: "en",
+      publisher: { "@id": `${siteConfig.baseUrl}/#person` },
+    },
+    {
+      "@type": "ProfilePage",
+      "@id": `${siteConfig.baseUrl}/#profilepage`,
+      url: siteConfig.baseUrl,
+      name: `${siteConfig.name} — ${siteConfig.role}`,
+      inLanguage: "en",
+      isPartOf: { "@id": `${siteConfig.baseUrl}/#website` },
+      mainEntity: { "@id": `${siteConfig.baseUrl}/#person` },
+    },
+    {
+      "@type": "Person",
+      "@id": `${siteConfig.baseUrl}/#person`,
+      name: siteConfig.name,
+      alternateName: siteConfig.alternateName,
+      url: siteConfig.baseUrl,
+      jobTitle: siteConfig.role,
+      sameAs: [siteConfig.links.github, siteConfig.links.linkedin],
+      knowsLanguage: ["English", "Russian", "Ukrainian", "Slovak"],
+      knowsAbout: [
+        "Rust",
+        "Linux Internals",
+        "Embedded Systems",
+        "ESP32-C6",
+        "Internet of Things",
+        "TypeScript",
+        "PostgreSQL",
+        "Redis",
+        "Binary Protocols",
+        "Next.js",
+      ],
+    },
+  ],
+};
+
+export default async function HomePage() {
+  const github = await getGitHubOverview();
+
   return (
     <>
-      <div className="m-wrap">
-        <div className="home-wr">
-          <div className="text-bl">
-            <h6>Hi all. I am</h6>
-            <h1>Maxim Mertsalov</h1>
-            <h3>{">"} Fullstack developer</h3>
-            <p>{"//"} more info about me you can see on <SpecLink isLocal href={"/about"}>_about-me</SpecLink> page</p>
-            <p>{"//"} you can also see my Github page</p>
-            <p><span className='rd'>const</span> <span className='wt'>githubLink</span> = <SpecLink isLocal={false} href='https://github.com/maxim-mertsalov'>“https://github.com/maxim-mertsalov“</SpecLink></p>
-          </div>
-        </div>
-      </div>
-      <Script 
-        id='ld+json'
+      <HeroSection />
+      <TelemetryStrip github={github} />
+      <CareerTimeline />
+      <FeaturedSystems />
+      <StackMatrix github={github} />
+      <HomeFooterCta />
+
+      <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: `
-          {
-            "@context": "https://schema.org",
-            "@graph":[
-            {
-              "@type":"ProfilePage",
-              "headline":"Maxim Mertsalov, Fullstack Web Developer",
-              "url":"https://maxim-mertsalov.vercel.app/",
-              "@id":"https://maxim-mertsalov.vercel.app/",
-              "inLanguage":"en",
-              "mainEntity":{"@id":"https://maxim-mertsalov.vercel.app/"},
-              "isPartOf":{
-                "@type":"WebSite",
-                "name":"Fullstack web development | All types of sites for you ",
-                "url":"https://maxim-mertsalov.vercel.app/",
-                "@id":"https://maxim-mertsalov.vercel.app/",
-                "publisher":{
-                  "@type":"Person",
-                  "name":"Maxim Mertsalov",
-                  "url":"https://maxim-mertsalov.vercel.app/",
-                  "@id":"https://maxim-mertsalov.vercel.app/"    
-                }
-              }
-            },
-            {
-              "@type":"Person",
-              "name":"Maxim Mertsalov",
-              "url":"https://maxim-mertsalov.vercel.app/",
-              "@id":"https://maxim-mertsalov.vercel.app/",
-              "jobTitle":{
-                "@type":"DefinedTerm",
-                "name":"Fullstack Web Developer",
-                "alternateName":"Web Developer",
-                "sameAs":"https://resources.workable.com/senior-web-developer-job-description"
-              },
-              "knowsLanguage":["english","russian","ukrainian","slovak"],
-              "knowsAbout":[
-                {
-                  "@type":"Thing",
-                  "name":"NextJS",
-                  "alternateName":"Next JS",
-                  "@id":"https://nextjs.org/"
-                },
-                {
-                  "@type":"Thing",
-                  "name":"Rust",
-                  "alternateName":"Rust Language",
-                  "@id":"https://www.rust-lang.org/"
-                },
-                {
-                  "@type":"Thing",
-                  "name":"SEO",
-                  "alternateName":"Search Engine Optimization",
-                  "@id":"https://en.wikipedia.org/wiki/Search_engine_optimization"
-                },
-                {
-                  "@type":"Thing",
-                  "name":"Schema.org",
-                  "alternateName":"Schemas for websites",
-                  "@id":"https://schema.org/"
-                },
-                {
-                  "@type":"Thing",
-                  "name":"Google API",
-                  "alternateName":"Google cloud api",
-                  "@id":"https://developers.google.com/explorer-help"
-                },
-                {
-                  "@type":"Thing",
-                  "name":"Database",
-                  "alternateName":"DB",
-                  "@id":"https://en.wikipedia.org/wiki/Database"
-                },
-                {
-                  "@type":"Thing",
-                  "name":"client-server architecture",
-                  "alternateName":"CSA",
-                  "@id":"https://en.wikipedia.org/wiki/Client%E2%80%93server_model"
-                }
-              ]
-            }
-            ]
-          }
-          `
-        }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
     </>
-  )
+  );
 }

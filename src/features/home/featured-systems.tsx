@@ -1,0 +1,95 @@
+import { ArrowRight, ArrowUpRight, FolderGit2 } from "lucide-react";
+import { ShellLink } from "@components/shell/shell-link";
+import { FEATURED_SYSTEMS } from "./data";
+
+export function FeaturedSystems() {
+  return (
+    <section
+      id="featured"
+      className="border-border border-t"
+      aria-label="Featured systems"
+    >
+      <div className="mx-auto w-full max-w-[1156px] px-5 py-20 md:px-8">
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <div className="text-fg-subtle flex items-center gap-2 text-xs">
+              <FolderGit2 className="text-accent h-3.5 w-3.5" />
+              <span>$ ls -la ~/featured</span>
+            </div>
+            <h2 className="text-fg mt-2 text-2xl font-normal tracking-tight">
+              Selected Systems
+            </h2>
+          </div>
+
+          <ShellLink
+            href="/projects"
+            className="text-blue hover:text-fg inline-flex items-center gap-1.5 text-xs transition-colors"
+          >
+            <span>_all_projects</span>
+            <ArrowRight className="h-3.5 w-3.5" />
+          </ShellLink>
+        </div>
+
+        <div className="mt-8 grid grid-cols-1 gap-5 md:grid-cols-3">
+          {FEATURED_SYSTEMS.map((project) => (
+            <a
+              key={project.slug}
+              href={project.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="group border-border bg-bg hover:border-fg-subtle flex flex-col justify-between rounded-xl border p-5 transition-colors"
+            >
+              <div>
+                <div className="flex items-center justify-between gap-2 text-xs">
+                  <span className="text-fg-subtle truncate">{project.repo}</span>
+                  <ArrowUpRight className="text-fg-subtle group-hover:text-fg h-4 w-4 shrink-0 transition-colors" />
+                </div>
+
+                <div className="mt-3 flex items-start justify-between gap-2">
+                  <h3 className="text-fg group-hover:text-blue text-base font-normal leading-snug transition-colors">
+                    {project.titlePrefix ? (
+                      <>
+                        <span className="block">{project.titlePrefix}</span>
+                        <span className="whitespace-nowrap">{project.title}</span>
+                      </>
+                    ) : (
+                      project.title
+                    )}
+                  </h3>
+                  <span className="border-border bg-surface text-fg-muted shrink-0 whitespace-nowrap rounded border px-1.5 py-0.5 text-[10px]">
+                    {project.status}
+                  </span>
+                </div>
+
+                <p className="text-fg-muted mt-3 text-xs leading-relaxed">
+                  {project.summary}
+                </p>
+              </div>
+
+              <div className="mt-5 space-y-3">
+                <div className="flex flex-wrap gap-1.5">
+                  {project.stack.map((item) => (
+                    <span
+                      key={item}
+                      className="border-border bg-surface text-fg-subtle whitespace-nowrap rounded border px-2 py-0.5 text-[11px]"
+                    >
+                      {item}
+                    </span>
+                  ))}
+                </div>
+
+                <div className="border-border/70 text-fg-muted flex items-center gap-2 border-t pt-3 text-xs">
+                  <span
+                    className="h-2.5 w-2.5 rounded-full"
+                    style={{ backgroundColor: project.languageColor }}
+                  />
+                  <span>{project.language}</span>
+                </div>
+              </div>
+            </a>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}

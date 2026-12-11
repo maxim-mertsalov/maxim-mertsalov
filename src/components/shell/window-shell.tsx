@@ -32,9 +32,13 @@ export function useShell() {
   return ctx;
 }
 
-const EXPAND_SCROLL_DISTANCE = 200;
-const CONTRACT_NAV_DELAY_MS = 160;
-const CONTRACT_TOTAL_MS = 270;
+const EXPAND_SCROLL_DISTANCE = 180;
+const CONTRACT_NAV_DELAY_MS = 155;
+const CONTRACT_TOTAL_MS = 260;
+
+function smoothstep(t: number): number {
+  return t * t * (3 - 2 * t);
+}
 
 export function WindowShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
@@ -42,7 +46,6 @@ export function WindowShell({ children }: { children: React.ReactNode }) {
   const isHome = pathname === "/";
 
   const frameRef = useRef<HTMLDivElement>(null);
-  const bezelRef = useRef<HTMLDivElement>(null);
   const timersRef = useRef<number[]>([]);
 
   const [isExpanded, setIsExpanded] = useState(false);
@@ -61,11 +64,9 @@ export function WindowShell({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     const frame = frameRef.current;
-    const bezel = bezelRef.current;
 
     if (!isHome) {
       frame?.style.setProperty("--expand", "0");
-      bezel?.style.setProperty("--expand", "0");
       return;
     }
 
@@ -73,11 +74,10 @@ export function WindowShell({ children }: { children: React.ReactNode }) {
 
     const syncScroll = () => {
       rafId = 0;
-      const y = window.scrollY;
-      const progress = Math.min(1, Math.max(0, y / EXPAND_SCROLL_DISTANCE));
-      frame?.style.setProperty("--expand", progress.toFixed(4));
-      bezel?.style.setProperty("--expand", progress.toFixed(4));
-      setIsExpanded((prev) => (progress > 0.85 ? true : progress < 0.75 ? false : prev));
+      const raw = Math.min(1, Math.max(0, window.scrollY / EXPAND_SCROLL_DISTANCE));
+      const eased = smoothstep(raw);
+      frame?.style.setProperty("--expand", eased.toFixed(4));
+      setIsExpanded((prev) => (raw > 0.25 ? true : raw < 0.15 ? false : prev));
     };
 
     const onScroll = () => {
@@ -189,16 +189,6 @@ export function WindowShell({ children }: { children: React.ReactNode }) {
           {children}
         </main>
       </div>
-
-      {isHome && (
-        <div
-          ref={bezelRef}
-          className="home-bottom-bezel hidden md:block"
-          aria-hidden="true"
-        >
-          <div className="home-bottom-bezel__cap" />
-        </div>
-      )}
 
       {contracting && (
         <div

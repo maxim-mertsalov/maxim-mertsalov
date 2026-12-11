@@ -34,6 +34,7 @@ type CommandPaletteProps = {
 export function CommandPalette({ open, onClose }: CommandPaletteProps) {
   const { navigateTo } = useShell();
   const inputRef = useRef<HTMLInputElement>(null);
+  const itemRefs = useRef<Map<number, HTMLButtonElement>>(new Map());
 
   const [query, setQuery] = useState("");
   const [selectedIndex, setSelectedIndex] = useState(0);
@@ -184,6 +185,11 @@ export function CommandPalette({ open, onClose }: CommandPaletteProps) {
     return () => window.clearTimeout(timer);
   }, [open]);
 
+  useEffect(() => {
+    if (!open) return;
+    itemRefs.current.get(activeIndex)?.scrollIntoView({ block: "nearest" });
+  }, [activeIndex, open]);
+
   if (!open) return null;
 
   const handleClose = () => {
@@ -270,6 +276,10 @@ export function CommandPalette({ open, onClose }: CommandPaletteProps) {
                     return (
                       <button
                         key={item.id}
+                        ref={(el) => {
+                          if (el) itemRefs.current.set(flatIndex, el);
+                          else itemRefs.current.delete(flatIndex);
+                        }}
                         type="button"
                         onMouseEnter={() => setSelectedIndex(flatIndex)}
                         onClick={item.run}
