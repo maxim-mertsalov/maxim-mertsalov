@@ -122,9 +122,9 @@ export function InteractiveTerminal() {
     >
       <div className="border-border bg-surface-raised/60 flex items-center justify-between border-b px-4 py-2.5 text-xs">
         <div className="flex items-center gap-2">
-          <span className="h-2.5 w-2.5 rounded-full bg-[#ff5f56]/80" />
-          <span className="h-2.5 w-2.5 rounded-full bg-[#ffbd2e]/80" />
-          <span className="h-2.5 w-2.5 rounded-full bg-[#27c93f]/80" />
+          <span className="bg-border h-2.5 w-2.5 rounded-full" />
+          <span className="bg-border h-2.5 w-2.5 rounded-full" />
+          <span className="bg-border h-2.5 w-2.5 rounded-full" />
           <span className="text-fg-muted ml-2">maksym@bratislava ~</span>
         </div>
         <span className="text-fg-subtle">{clock} CET</span>

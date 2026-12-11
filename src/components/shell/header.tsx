@@ -50,10 +50,12 @@ export function Header({ previewHref }: HeaderProps) {
     <>
       <header
         className={cn(
-          "shell-header sticky top-0 z-50 flex h-[54px] w-full shrink-0 items-center justify-between gap-3 border-b border-border px-4 transition-colors duration-200",
-          !mobileOpen && isHome && isExpanded
-            ? "bg-bg/85 backdrop-blur-md"
-            : "bg-bg"
+          "shell-header sticky top-0 z-50 flex h-[54px] w-full shrink-0 items-center justify-between gap-3 border-b border-border px-4",
+          mobileOpen
+            ? "bg-bg"
+            : isHome && isExpanded
+              ? "bg-bg/85 backdrop-blur-md transition-colors duration-200"
+              : "bg-bg transition-colors duration-200"
         )}
       >
         <div className="flex shrink-0 items-center gap-4 lg:gap-5">
