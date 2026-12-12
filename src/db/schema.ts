@@ -68,6 +68,50 @@ export type ResumeSkillCategory = {
   items: string[];
 };
 
+export type ResumeCustomItem = {
+  id: string;
+  title: string;
+  subtitle?: string;
+  period?: string;
+  url?: string;
+  description?: string;
+  bullets: string[];
+};
+
+export type ResumeCustomSection = {
+  id: string;
+  title: string;
+  items: ResumeCustomItem[];
+};
+
+export type BuiltInSectionKey =
+  | "summary"
+  | "languages"
+  | "skills"
+  | "education"
+  | "experience"
+  | "projects";
+
+export type ResumeFontFamily = "sans" | "serif" | "mono";
+export type ResumeAvatarShape = "rounded" | "circle" | "square";
+
+export type ResumeSettings = {
+  accentColor: string;
+  showAvatar: boolean;
+  avatarShape?: ResumeAvatarShape;
+  showSectionIcons?: boolean;
+  fontFamily?: ResumeFontFamily;
+  fontSize?: number;
+  lineHeight?: number;
+  pageMargin?: number;
+  sectionGap?: number;
+  skillsColumns?: 2 | 3 | 4;
+  languagesColumns?: 2 | 3 | 4;
+  sectionOrder?: string[];
+  hiddenSections?: string[];
+  sectionTitles?: Record<string, string>;
+};
+
 export type ResumeDocument = {
   basics: {
     name: string;
@@ -86,10 +130,8 @@ export type ResumeDocument = {
   education: ResumeEducationItem[];
   experience: ResumeExperienceItem[];
   projects: ResumeProjectItem[];
-  settings: {
-    accentColor: string;
-    showAvatar: boolean;
-  };
+  customSections?: ResumeCustomSection[];
+  settings: ResumeSettings;
 };
 
 export const siteProfile = pgTable("site_profile", {
@@ -181,6 +223,7 @@ export const resumes = pgTable("resumes", {
   isPrimary: boolean("is_primary").notNull().default(false),
   isPublic: boolean("is_public").notNull().default(false),
   data: jsonb("data").$type<ResumeDocument>().notNull(),
+  publishedData: jsonb("published_data").$type<ResumeDocument>(),
   pdfUrl: text("pdf_url"),
   publishedAt: timestamp("published_at"),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),

@@ -1,9 +1,10 @@
-import { asc, eq } from "drizzle-orm";
+import { asc, desc, eq } from "drizzle-orm";
 import { unstable_cache } from "next/cache";
 import { getDb, isDatabaseConfigured } from "@/db";
 import {
   aboutFiles,
   projects,
+  resumes,
   siteProfile,
   timelineEntries,
   type AboutAnnotation,
@@ -11,6 +12,11 @@ import {
   type SkillGroup,
   type SpokenLanguage,
 } from "@/db/schema";
+import {
+  DEFAULT_RESUME_DOCUMENT,
+  normalizeResumeDocument,
+  type NormalizedResumeDocument,
+} from "@/features/resume/defaults";
 import {
   CAREER_TIMELINE,
   FEATURED_SYSTEMS,
@@ -503,4 +509,73 @@ export async function getProjectBySlug(
 ): Promise<PublicProject | null> {
   const all = await fetchCachedVisibleProjects();
   return all.find((p) => p.slug === slug) ?? null;
+}
+
+export type PublicResume = {
+  id: number;
+  slug: string;
+  name: string;
+  isPrimary: boolean;
+  data: NormalizedResumeDocument;
+  pdfUrl: string | null;
+  publishedAt: string | null;
+  updatedAt: string;
+};
+
+const FALLBACK_PUBLIC_RESUME: PublicResume = {
+  id: 0,
+  slug: "master",
+  name: "Master Resume",
+  isPrimary: true,
+  data: DEFAULT_RESUME_DOCUMENT,
+  pdfUrl: null,
+  publishedAt: null,
+  updatedAt: new Date(0).toISOString(),
+};
+
+const fetchCachedPublicResumes = unstable_cache(
+  async (): Promise<PublicResume[]> => {
+    if (!isDatabaseConfigured()) return [FALLBACK_PUBLIC_RESUME];
+    try {
+      const db = getDb();
+      const rows = await db
+        .select()
+        .from(resumes)
+        .where(eq(resumes.isPublic, true))
+        .orderBy(desc(resumes.isPrimary), asc(resumes.id));
+
+      if (rows.length === 0) return [FALLBACK_PUBLIC_RESUME];
+
+      return rows.map((row) => ({
+        id: row.id,
+        slug: row.slug,
+        name: row.name,
+        isPrimary: row.isPrimary,
+        data: normalizeResumeDocument(row.publishedData ?? row.data),
+        pdfUrl: row.pdfUrl,
+        publishedAt: row.publishedAt ? row.publishedAt.toISOString() : null,
+        updatedAt: row.updatedAt.toISOString(),
+      }));
+    } catch {
+      return [FALLBACK_PUBLIC_RESUME];
+    }
+  },
+  ["public-resumes"],
+  { tags: ["resumes"], revalidate: 3600 }
+);
+
+export async function getPrimaryResume(): Promise<PublicResume> {
+  const all = await fetchCachedPublicResumes();
+  return all.find((r) => r.isPrimary) ?? all[0] ?? FALLBACK_PUBLIC_RESUME;
+}
+
+export async function getPublicResumeBySlug(
+  slug: string
+): Promise<PublicResume | null> {
+  const all = await fetchCachedPublicResumes();
+  return all.find((r) => r.slug === slug) ?? null;
+}
+
+export async function getPublicResumes(): Promise<PublicResume[]> {
+  return fetchCachedPublicResumes();
 }
