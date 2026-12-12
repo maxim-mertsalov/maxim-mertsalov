@@ -7,6 +7,7 @@ export const metadata: Metadata = {
   title: "Projects",
   description:
     "Systems programming, bare-metal ESP32 firmware, backend microservices, and web projects by Maksym Mertsalov.",
+  alternates: { canonical: "/projects" },
 };
 
 export default async function ProjectsPage() {

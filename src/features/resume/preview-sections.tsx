@@ -26,6 +26,7 @@ export function cleanDisplayUrl(url: string): string {
 export function safeHref(url: string): string {
   const trimmed = url.trim();
   if (!trimmed) return "#";
+  if (/^(javascript|data|vbscript):/i.test(trimmed)) return "#";
   if (/^(https?:|mailto:|tel:)/i.test(trimmed)) return trimmed;
   return `https://${trimmed}`;
 }

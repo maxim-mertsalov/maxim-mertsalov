@@ -25,7 +25,17 @@ type GitHubRepo = {
 };
 
 const syncBodySchema = z.object({
-  orgs: z.array(z.string().trim().min(1).max(60)).optional(),
+  orgs: z
+    .array(
+      z
+        .string()
+        .trim()
+        .min(1)
+        .max(60)
+        .regex(/^[a-zA-Z0-9-]+$/, "Invalid GitHub organization name")
+    )
+    .max(10)
+    .optional(),
   includePrivate: z.boolean().optional(),
 });
 
@@ -43,7 +53,11 @@ function ghHeaders(): HeadersInit {
 }
 
 async function fetchRepos(url: string): Promise<GitHubRepo[]> {
-  const res = await fetch(url, { headers: ghHeaders(), cache: "no-store" });
+  const res = await fetch(url, {
+    headers: ghHeaders(),
+    signal: AbortSignal.timeout(8000),
+    cache: "no-store",
+  });
   if (!res.ok) return [];
   const data: unknown = await res.json();
   return Array.isArray(data) ? (data as GitHubRepo[]) : [];
@@ -53,6 +67,7 @@ async function fetchReadme(fullName: string): Promise<string | null> {
   try {
     const res = await fetch(`https://api.github.com/repos/${fullName}/readme`, {
       headers: ghHeaders(),
+      signal: AbortSignal.timeout(6000),
       cache: "no-store",
     });
     if (!res.ok) return null;
@@ -167,6 +182,19 @@ export async function POST(request: NextRequest) {
   let nextSortOrder =
     existing.reduce((max, row) => Math.max(max, row.sortOrder), -1) + 1;
 
+  // Fetch READMEs for visible matched repos in parallel instead of sequentially
+  const visibleMatches = repos.filter((repo) => {
+    const match = byFullName.get(repo.full_name.toLowerCase());
+    return Boolean(match?.visible);
+  });
+  const readmeEntries = await Promise.all(
+    visibleMatches.map(async (repo) => [
+      repo.full_name.toLowerCase(),
+      await fetchReadme(repo.full_name),
+    ] as const)
+  );
+  const readmeByRepo = new Map(readmeEntries);
+
   for (const repo of repos) {
     const match = byFullName.get(repo.full_name.toLowerCase());
     const languageColor = repo.language
@@ -176,7 +204,7 @@ export async function POST(request: NextRequest) {
 
     if (match) {
       // Refresh live GitHub metrics only; preserve manual overrides (title, summary, stack, cover, visibility)
-      const readmeRaw = match.visible ? await fetchReadme(repo.full_name) : match.readmeRaw;
+      const readmeRaw = readmeByRepo.get(repo.full_name.toLowerCase()) ?? match.readmeRaw;
       await db
         .update(projects)
         .set({
@@ -187,7 +215,7 @@ export async function POST(request: NextRequest) {
           githubPushedAt: pushedAt,
           repoUrl: match.repoUrl || repo.html_url,
           liveUrl: match.liveUrl || (repo.homepage?.trim() || null),
-          readmeRaw: readmeRaw ?? match.readmeRaw,
+          readmeRaw,
           syncedAt: new Date(),
         })
         .where(eq(projects.id, match.id));

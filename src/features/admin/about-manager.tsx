@@ -7,7 +7,6 @@ import {
   ChevronDown,
   Eye,
   EyeOff,
-  Loader2,
   Plus,
   Save,
   Trash2,
@@ -18,6 +17,7 @@ import {
 } from "@components/admin/status-toast";
 import type { AboutAnnotation } from "@/db/schema";
 import { cn } from "@/lib/utils";
+import { ABOUT_LANGUAGES, AboutFileEditor } from "./about-file-editor";
 
 export type AdminAboutFileItem = {
   id: number;
@@ -31,20 +31,6 @@ export type AdminAboutFileItem = {
   sortOrder: number;
   visible: boolean;
 };
-
-const LANGUAGES = [
-  "md",
-  "rust",
-  "toml",
-  "json",
-  "ts",
-  "bash",
-  "c",
-  "java",
-  "sql",
-  "git-log",
-  "text",
-];
 
 const FOLDERS = ["root", "work", "personal"];
 
@@ -295,7 +281,7 @@ export function AboutManager({
                 value={draft.language}
                 onChange={(e) => setDraft({ ...draft, language: e.target.value })}
               >
-                {LANGUAGES.map((lang) => (
+                {ABOUT_LANGUAGES.map((lang) => (
                   <option key={lang} value={lang}>
                     lang: {lang}
                   </option>
@@ -434,141 +420,15 @@ export function AboutManager({
               </div>
 
               {isEditing && (
-                <div className="border-border mt-4 space-y-4 border-t pt-4">
-                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-                    <label className="text-fg-subtle space-y-1 text-[11px]">
-                      <span>Title</span>
-                      <input
-                        className={inputClass}
-                        value={item.title}
-                        onChange={(e) => patchLocal(item.id, { title: e.target.value })}
-                      />
-                    </label>
-                    <label className="text-fg-subtle space-y-1 text-[11px]">
-                      <span>Language</span>
-                      <div className="relative">
-                        <select
-                          className={cn(inputClass, "cursor-pointer appearance-none pr-8")}
-                          value={item.language}
-                          onChange={(e) =>
-                            patchLocal(item.id, { language: e.target.value })
-                          }
-                        >
-                          {LANGUAGES.map((lang) => (
-                            <option key={lang} value={lang}>
-                              {lang}
-                            </option>
-                          ))}
-                        </select>
-                        <ChevronDown className="text-fg-subtle pointer-events-none absolute top-1/2 right-2.5 h-3.5 w-3.5 -translate-y-1/2" />
-                      </div>
-                    </label>
-                    <label className="text-fg-subtle space-y-1 text-[11px]">
-                      <span>Source Mode</span>
-                      <div className="relative">
-                        <select
-                          className={cn(inputClass, "cursor-pointer appearance-none pr-8")}
-                          value={item.sourceMode}
-                          onChange={(e) =>
-                            patchLocal(item.id, { sourceMode: e.target.value })
-                          }
-                        >
-                          <option value="custom">custom (manual content)</option>
-                          <option value="generated">generated (live from DB)</option>
-                        </select>
-                        <ChevronDown className="text-fg-subtle pointer-events-none absolute top-1/2 right-2.5 h-3.5 w-3.5 -translate-y-1/2" />
-                      </div>
-                    </label>
-                  </div>
-
-                  {item.sourceMode === "custom" ? (
-                    <label className="text-fg-subtle block space-y-1 text-[11px]">
-                      <span>File Content</span>
-                      <textarea
-                        rows={10}
-                        className={cn(inputClass, "font-mono leading-relaxed")}
-                        value={item.content}
-                        onChange={(e) => patchLocal(item.id, { content: e.target.value })}
-                      />
-                    </label>
-                  ) : (
-                    <div className="border-border bg-surface text-fg-muted rounded-md border px-3 py-2 text-xs">
-                      Content is auto-generated live from Profile &amp; Timeline. You can still attach live line notes below.
-                    </div>
-                  )}
-
-                  {/* Inline Live Notes */}
-                  <div className="space-y-2">
-                    <div className="flex items-center justify-between text-[11px] text-fg-subtle">
-                      <span>Inline Live Notes (displayed beside specific lines)</span>
-                      <button
-                        type="button"
-                        onClick={() => addAnnotation(item)}
-                        className="border-border bg-surface text-fg-muted hover:text-fg inline-flex cursor-pointer items-center gap-1 rounded border px-2 py-0.5"
-                      >
-                        <Plus className="h-3 w-3" /> add note
-                      </button>
-                    </div>
-
-                    {item.notes.map((note, nIdx) => (
-                      <div
-                        key={nIdx}
-                        className="border-border bg-surface/60 grid grid-cols-1 gap-2 rounded-md border p-2.5 sm:grid-cols-[72px_140px_1fr_auto]"
-                      >
-                        <input
-                          type="number"
-                          min={1}
-                          className={inputClass}
-                          value={note.line}
-                          onChange={(e) =>
-                            updateAnnotation(item, nIdx, {
-                              line: Math.max(1, Number(e.target.value) || 1),
-                            })
-                          }
-                          placeholder="Line"
-                        />
-                        <input
-                          className={inputClass}
-                          value={note.label}
-                          onChange={(e) =>
-                            updateAnnotation(item, nIdx, { label: e.target.value })
-                          }
-                          placeholder="Tag label"
-                        />
-                        <input
-                          className={inputClass}
-                          value={note.body}
-                          onChange={(e) =>
-                            updateAnnotation(item, nIdx, { body: e.target.value })
-                          }
-                          placeholder="Note text shown on click"
-                        />
-                        <button
-                          type="button"
-                          onClick={() => removeAnnotation(item, nIdx)}
-                          className="border-border text-red hover:border-red/60 flex h-8 w-8 cursor-pointer items-center justify-center rounded border"
-                          aria-label="Remove note"
-                        >
-                          <Trash2 className="h-3.5 w-3.5" />
-                        </button>
-                      </div>
-                    ))}
-                  </div>
-
-                  <button
-                    type="button"
-                    disabled={busyId === item.id}
-                    onClick={() => saveFile(item, true)}
-                    className="border-accent/60 bg-accent/15 text-fg hover:bg-accent/25 inline-flex cursor-pointer items-center gap-1.5 rounded-md border px-3.5 py-1.5 text-xs disabled:opacity-50"
-                  >
-                    {busyId === item.id ? (
-                      <Loader2 className="text-accent h-3.5 w-3.5 animate-spin" />
-                    ) : (
-                      <Save className="text-accent h-3.5 w-3.5" />
-                    )}
-                    <span>{busyId === item.id ? "saving..." : "save file"}</span>
-                  </button>
-                </div>
+                <AboutFileEditor
+                  item={item}
+                  busy={busyId === item.id}
+                  onPatch={(patch) => patchLocal(item.id, patch)}
+                  onAddNote={() => addAnnotation(item)}
+                  onUpdateNote={(nIdx, patch) => updateAnnotation(item, nIdx, patch)}
+                  onRemoveNote={(nIdx) => removeAnnotation(item, nIdx)}
+                  onSave={() => saveFile(item, true)}
+                />
               )}
             </div>
           );

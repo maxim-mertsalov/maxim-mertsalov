@@ -1,11 +1,54 @@
 "use client";
 
+import { useEffect, useRef } from "react";
 import { ArrowDown, ArrowUpRight, FolderGit2, User } from "lucide-react";
+import { unlockAchievement } from "@/lib/achievements";
 import type { PublicProfile } from "@/lib/content";
 import { ShellLink } from "@components/shell/shell-link";
 import { InteractiveTerminal } from "./interactive-terminal";
 
 export function HeroSection({ profile }: { profile: PublicProfile }) {
+  const secretRef = useRef<HTMLSpanElement>(null);
+
+  useEffect(() => {
+    const onSelectionChange = () => {
+      const el = secretRef.current;
+      const sel = window.getSelection();
+      if (!el || !sel || sel.isCollapsed || sel.rangeCount === 0) return;
+
+      const range = sel.getRangeAt(0);
+      if (!range.intersectsNode(el)) return;
+
+      const hiddenRange = document.createRange();
+      hiddenRange.selectNodeContents(el);
+
+      const start =
+        range.compareBoundaryPoints(Range.START_TO_START, hiddenRange) > 0
+          ? range
+          : hiddenRange;
+      const end =
+        range.compareBoundaryPoints(Range.END_TO_END, hiddenRange) < 0
+          ? range
+          : hiddenRange;
+
+      const intersection = document.createRange();
+      try {
+        intersection.setStart(start.startContainer, start.startOffset);
+        intersection.setEnd(end.endContainer, end.endOffset);
+      } catch {
+        return;
+      }
+
+      if (intersection.toString().trim().length >= 3) {
+        unlockAchievement("classified");
+      }
+    };
+
+    document.addEventListener("selectionchange", onSelectionChange);
+    return () =>
+      document.removeEventListener("selectionchange", onSelectionChange);
+  }, []);
+
   const scrollToContent = () => {
     const el = document.getElementById("telemetry");
     el?.scrollIntoView({ behavior: "smooth" });
@@ -15,7 +58,16 @@ export function HeroSection({ profile }: { profile: PublicProfile }) {
     <section className="relative mx-auto flex min-h-[calc(100dvh-54px)] w-full max-w-[1156px] flex-col justify-between px-5 py-10 md:min-h-[calc(100dvh-var(--frame-inset)*2-54px)] md:px-8 md:py-12">
       <div className="my-auto grid grid-cols-1 items-center gap-10 lg:grid-cols-[1.08fr_0.92fr] lg:gap-12">
         <div>
-          <p className="text-fg-muted text-sm">Hi all. I am</p>
+          <p className="text-fg-muted text-sm">
+            Hi all. I am{" "}
+            <span
+              ref={secretRef}
+              aria-hidden="true"
+              className="text-surface text-xs"
+            >
+              fighting the Rust borrow checker as we speak.
+            </span>
+          </p>
           <h1 className="text-fg mt-2 text-4xl font-normal tracking-tight sm:text-5xl">
             {profile.name}
           </h1>

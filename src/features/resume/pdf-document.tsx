@@ -4,216 +4,31 @@ import {
   Image,
   Link,
   Page,
-  StyleSheet,
   Text,
   View,
 } from "@react-pdf/renderer";
-import type { ResumeDocument, ResumeFontFamily } from "@/db/schema";
+import type { ResumeDocument } from "@/db/schema";
 import {
   DEFAULT_SECTION_TITLES,
   normalizeResumeDocument,
 } from "./defaults";
 import { PdfIcon, type PdfIconName } from "./pdf-icons";
+import {
+  cleanDisplayUrl,
+  createPdfStyles,
+  isSafePublicAvatarUrl,
+  safePdfHref,
+} from "./pdf-styles";
 
-// Prevent awkward mid-word hyphenation of technical terms like "Actix-Web" or "Docker"
 Font.registerHyphenationCallback((word) => [word]);
-
-function resolveFonts(family: ResumeFontFamily) {
-  switch (family) {
-    case "serif":
-      return { regular: "Times-Roman", bold: "Times-Bold" };
-    case "mono":
-      return { regular: "Courier", bold: "Courier-Bold" };
-    default:
-      return { regular: "Helvetica", bold: "Helvetica-Bold" };
-  }
-}
-
-function cleanDisplayUrl(url: string): string {
-  return url.replace(/^https?:\/\/(www\.)?/, "").replace(/\/+$/, "");
-}
-
-function safeHref(url: string): string {
-  const trimmed = url.trim();
-  if (!trimmed) return "";
-  if (/^(https?:|mailto:|tel:)/i.test(trimmed)) return trimmed;
-  return `https://${trimmed}`;
-}
 
 export function ResumePdfDocument({ data }: { data: ResumeDocument }) {
   const doc = normalizeResumeDocument(data);
   const { basics, settings } = doc;
-  const fonts = resolveFonts(settings.fontFamily);
   const accent = settings.accentColor;
   const baseSize = settings.fontSize;
   const hidden = new Set(settings.hiddenSections);
-
-  const styles = StyleSheet.create({
-    page: {
-      paddingVertical: Math.round(settings.pageMargin * 0.85),
-      paddingHorizontal: settings.pageMargin,
-      fontFamily: fonts.regular,
-      fontSize: baseSize,
-      lineHeight: settings.lineHeight,
-      color: "#1a1a1a",
-      backgroundColor: "#ffffff",
-    },
-    headerRow: {
-      flexDirection: "row",
-      alignItems: "center",
-      gap: 12,
-      marginBottom: settings.sectionGap + 2,
-    },
-    avatar: {
-      width: 62,
-      height: 62,
-      objectFit: "cover",
-      borderRadius:
-        settings.avatarShape === "circle"
-          ? 31
-          : settings.avatarShape === "rounded"
-            ? 5
-            : 0,
-    },
-    headerInfo: {
-      flex: 1,
-    },
-    name: {
-      fontFamily: fonts.bold,
-      fontSize: baseSize * 2.15,
-      lineHeight: 1.15,
-      color: "#111111",
-      marginBottom: 2,
-    },
-    headline: {
-      fontSize: baseSize * 1.08,
-      color: "#333333",
-      marginBottom: 6,
-    },
-    contactRow: {
-      flexDirection: "row",
-      flexWrap: "wrap",
-      alignItems: "center",
-      gap: 10,
-      marginBottom: 2.5,
-    },
-    contactItem: {
-      flexDirection: "row",
-      alignItems: "center",
-      gap: 4,
-    },
-    link: {
-      color: "#1a1a1a",
-      textDecoration: "underline",
-    },
-    plainContact: {
-      color: "#1a1a1a",
-    },
-    section: {
-      marginBottom: settings.sectionGap,
-    },
-    sectionHeader: {
-      flexDirection: "row",
-      alignItems: "center",
-      gap: 5,
-      marginBottom: 4.5,
-    },
-    sectionTitle: {
-      fontFamily: fonts.bold,
-      fontSize: baseSize * 1.12,
-      color: "#111111",
-    },
-    gridRow: {
-      flexDirection: "row",
-      flexWrap: "wrap",
-    },
-    langCell: {
-      width: `${100 / settings.languagesColumns}%`,
-      paddingRight: 8,
-      marginBottom: 2,
-    },
-    langText: {
-      fontFamily: fonts.bold,
-      fontSize: baseSize * 0.96,
-      color: "#111111",
-    },
-    skillCell: {
-      width: `${100 / settings.skillsColumns}%`,
-      paddingRight: 10,
-      marginBottom: 4,
-    },
-    skillTitle: {
-      fontFamily: fonts.bold,
-      fontSize: baseSize * 0.95,
-      color: "#111111",
-      marginBottom: 2,
-    },
-    skillItems: {
-      fontSize: baseSize * 0.9,
-      color: "#2a2a2a",
-      lineHeight: 1.32,
-    },
-    entryBlock: {
-      marginBottom: 4.5,
-    },
-    entryHeader: {
-      flexDirection: "row",
-      justifyContent: "space-between",
-      alignItems: "baseline",
-      gap: 8,
-    },
-    entryTitle: {
-      fontFamily: fonts.bold,
-      fontSize: baseSize * 1.0,
-      color: "#111111",
-    },
-    entryTitleLink: {
-      fontFamily: fonts.bold,
-      fontSize: baseSize * 1.0,
-      color: "#111111",
-      textDecoration: "underline",
-    },
-    entryPeriod: {
-      fontSize: baseSize * 0.92,
-      color: "#333333",
-      flexShrink: 0,
-    },
-    entrySub: {
-      fontSize: baseSize * 0.95,
-      color: "#2a2a2a",
-      marginTop: 1,
-      marginBottom: 2.5,
-    },
-    stackLine: {
-      fontSize: baseSize * 0.92,
-      color: "#222222",
-      marginTop: 1,
-      marginBottom: 3,
-    },
-    boldLabel: {
-      fontFamily: fonts.bold,
-    },
-    bulletRow: {
-      flexDirection: "row",
-      alignItems: "flex-start",
-      marginBottom: 2,
-      paddingLeft: 6,
-    },
-    bulletDot: {
-      width: 9,
-      fontSize: baseSize,
-      color: "#222222",
-    },
-    bulletText: {
-      flex: 1,
-      fontSize: baseSize * 0.95,
-      color: "#1f1f1f",
-    },
-    summaryText: {
-      fontSize: baseSize * 0.96,
-      color: "#1f1f1f",
-    },
-  });
+  const styles = createPdfStyles(settings);
 
   const renderSectionHeader = (title: string, icon: PdfIconName) => (
     <View style={styles.sectionHeader} minPresenceAhead={40}>
@@ -225,9 +40,7 @@ export function ResumePdfDocument({ data }: { data: ResumeDocument }) {
   );
 
   const showAvatarImg =
-    settings.showAvatar &&
-    Boolean(basics.avatarUrl?.trim()) &&
-    /^https?:\/\//i.test(basics.avatarUrl!.trim());
+    settings.showAvatar && isSafePublicAvatarUrl(basics.avatarUrl);
 
   return (
     <Document
@@ -279,32 +92,32 @@ export function ResumePdfDocument({ data }: { data: ResumeDocument }) {
             </View>
 
             <View style={styles.contactRow}>
-              {basics.website ? (
+              {basics.website && safePdfHref(basics.website) ? (
                 <View style={styles.contactItem}>
                   <PdfIcon name="globe" color={accent} size={baseSize * 0.95} />
-                  <Link src={safeHref(basics.website)} style={styles.link}>
+                  <Link src={safePdfHref(basics.website)} style={styles.link}>
                     Website / Portfolio
                   </Link>
                 </View>
               ) : null}
 
-              {basics.github ? (
+              {basics.github && safePdfHref(basics.github) ? (
                 <View style={styles.contactItem}>
                   <PdfIcon name="github" color={accent} size={baseSize * 0.95} />
-                  <Link src={safeHref(basics.github)} style={styles.link}>
+                  <Link src={safePdfHref(basics.github)} style={styles.link}>
                     {cleanDisplayUrl(basics.github)}
                   </Link>
                 </View>
               ) : null}
 
-              {basics.linkedin ? (
+              {basics.linkedin && safePdfHref(basics.linkedin) ? (
                 <View style={styles.contactItem}>
                   <PdfIcon
                     name="linkedin"
                     color={accent}
                     size={baseSize * 0.95}
                   />
-                  <Link src={safeHref(basics.linkedin)} style={styles.link}>
+                  <Link src={safePdfHref(basics.linkedin)} style={styles.link}>
                     {cleanDisplayUrl(basics.linkedin)}
                   </Link>
                 </View>
@@ -448,42 +261,42 @@ export function ResumePdfDocument({ data }: { data: ResumeDocument }) {
                     DEFAULT_SECTION_TITLES.projects,
                   "projects"
                 )}
-                {doc.projects.map((proj, idx) => (
-                  <View
-                    key={proj.id}
-                    wrap={false}
-                    style={[
-                      styles.entryBlock,
-                      idx === doc.projects.length - 1 ? { marginBottom: 0 } : {},
-                    ]}
-                  >
-                    <View style={styles.entryHeader}>
-                      {proj.url ? (
-                        <Link
-                          src={safeHref(proj.url)}
-                          style={styles.entryTitleLink}
-                        >
-                          {proj.name}
-                        </Link>
-                      ) : (
-                        <Text style={styles.entryTitle}>{proj.name}</Text>
-                      )}
-                      <Text style={styles.entryPeriod}>{proj.period}</Text>
-                    </View>
-                    {proj.stack.length > 0 ? (
-                      <Text style={styles.stackLine}>
-                        <Text style={styles.boldLabel}>Tech Stack: </Text>
-                        {proj.stack.join(", ")}
-                      </Text>
-                    ) : null}
-                    {proj.bullets.map((bullet, bIdx) => (
-                      <View key={bIdx} style={styles.bulletRow}>
-                        <Text style={styles.bulletDot}>•</Text>
-                        <Text style={styles.bulletText}>{bullet}</Text>
+                {doc.projects.map((proj, idx) => {
+                  const href = proj.url ? safePdfHref(proj.url) : "";
+                  return (
+                    <View
+                      key={proj.id}
+                      wrap={false}
+                      style={[
+                        styles.entryBlock,
+                        idx === doc.projects.length - 1 ? { marginBottom: 0 } : {},
+                      ]}
+                    >
+                      <View style={styles.entryHeader}>
+                        {href ? (
+                          <Link src={href} style={styles.entryTitleLink}>
+                            {proj.name}
+                          </Link>
+                        ) : (
+                          <Text style={styles.entryTitle}>{proj.name}</Text>
+                        )}
+                        <Text style={styles.entryPeriod}>{proj.period}</Text>
                       </View>
-                    ))}
-                  </View>
-                ))}
+                      {proj.stack.length > 0 ? (
+                        <Text style={styles.stackLine}>
+                          <Text style={styles.boldLabel}>Tech Stack: </Text>
+                          {proj.stack.join(", ")}
+                        </Text>
+                      ) : null}
+                      {proj.bullets.map((bullet, bIdx) => (
+                        <View key={bIdx} style={styles.bulletRow}>
+                          <Text style={styles.bulletDot}>•</Text>
+                          <Text style={styles.bulletText}>{bullet}</Text>
+                        </View>
+                      ))}
+                    </View>
+                  );
+                })}
               </View>
             );
           }
@@ -499,44 +312,44 @@ export function ResumePdfDocument({ data }: { data: ResumeDocument }) {
                   settings.sectionTitles[key] ?? section.title,
                   "custom"
                 )}
-                {section.items.map((item, idx) => (
-                  <View
-                    key={item.id}
-                    wrap={false}
-                    style={[
-                      styles.entryBlock,
-                      idx === section.items.length - 1 ? { marginBottom: 0 } : {},
-                    ]}
-                  >
-                    <View style={styles.entryHeader}>
-                      {item.url ? (
-                        <Link
-                          src={safeHref(item.url)}
-                          style={styles.entryTitleLink}
-                        >
-                          {item.title}
-                        </Link>
-                      ) : (
-                        <Text style={styles.entryTitle}>{item.title}</Text>
-                      )}
-                      {item.period ? (
-                        <Text style={styles.entryPeriod}>{item.period}</Text>
-                      ) : null}
-                    </View>
-                    {item.subtitle ? (
-                      <Text style={styles.entrySub}>{item.subtitle}</Text>
-                    ) : null}
-                    {item.description ? (
-                      <Text style={styles.summaryText}>{item.description}</Text>
-                    ) : null}
-                    {item.bullets.map((bullet, bIdx) => (
-                      <View key={bIdx} style={styles.bulletRow}>
-                        <Text style={styles.bulletDot}>•</Text>
-                        <Text style={styles.bulletText}>{bullet}</Text>
+                {section.items.map((item, idx) => {
+                  const href = item.url ? safePdfHref(item.url) : "";
+                  return (
+                    <View
+                      key={item.id}
+                      wrap={false}
+                      style={[
+                        styles.entryBlock,
+                        idx === section.items.length - 1 ? { marginBottom: 0 } : {},
+                      ]}
+                    >
+                      <View style={styles.entryHeader}>
+                        {href ? (
+                          <Link src={href} style={styles.entryTitleLink}>
+                            {item.title}
+                          </Link>
+                        ) : (
+                          <Text style={styles.entryTitle}>{item.title}</Text>
+                        )}
+                        {item.period ? (
+                          <Text style={styles.entryPeriod}>{item.period}</Text>
+                        ) : null}
                       </View>
-                    ))}
-                  </View>
-                ))}
+                      {item.subtitle ? (
+                        <Text style={styles.entrySub}>{item.subtitle}</Text>
+                      ) : null}
+                      {item.description ? (
+                        <Text style={styles.summaryText}>{item.description}</Text>
+                      ) : null}
+                      {item.bullets.map((bullet, bIdx) => (
+                        <View key={bIdx} style={styles.bulletRow}>
+                          <Text style={styles.bulletDot}>•</Text>
+                          <Text style={styles.bulletText}>{bullet}</Text>
+                        </View>
+                      ))}
+                    </View>
+                  );
+                })}
               </View>
             );
           }

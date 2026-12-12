@@ -6,6 +6,7 @@ export const metadata: Metadata = {
   title: "Contact",
   description:
     "Reach out to Maksym Mertsalov via direct message, email, LinkedIn, or Telegram.",
+  alternates: { canonical: "/contact" },
 };
 
 export default async function ContactPage() {
