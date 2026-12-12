@@ -1,0 +1,182 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-canvas: #010c15;
+  --color-bg: #010409;
+  --color-surface: #0d1117;
+  --color-surface-raised: #161b22;
+  --color-hover: #171b20;
+  --color-border: #30363d;
+  --color-accent: #f78166;
+  --color-fg: #e6edf3;
+  --color-fg-muted: #8b949e;
+  --color-fg-subtle: #6e7681;
+  --color-comment: #607b96;
+  --color-blue: #2f81f7;
+  --color-red: #ee746b;
+  --color-green: #3fb950;
+  --color-purple: #a371f7;
+  --color-yellow: #d29922;
+
+  --font-mono: var(--font-fira-code), ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --font-sans: var(--font-fira-code), ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+:root {
+  --frame-inset: 0px;
+}
+
+@media (min-width: 768px) {
+  :root {
+    --frame-inset: 40px;
+  }
+}
+
+@media (min-width: 1600px) {
+  :root {
+    --frame-inset: 64px;
+  }
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+    background: var(--color-canvas);
+    color: var(--color-fg);
+    font-family: var(--font-mono);
+  }
+
+  body {
+    min-height: 100dvh;
+    max-width: 100vw;
+    overflow-x: clip;
+    background: var(--color-canvas);
+    color: var(--color-fg);
+    font-size: 14px;
+    line-height: 1.5;
+  }
+
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  ::selection {
+    background: rgba(47, 129, 247, 0.35);
+    color: var(--color-fg);
+  }
+}
+
+/* Window Shell & Transitions */
+.window-frame {
+  background: var(--color-surface);
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+
+.window-main {
+  flex: 1;
+  background: var(--color-surface);
+}
+
+@media (min-width: 768px) {
+  .window-frame--home {
+    --e: var(--expand, 0);
+    margin-top: var(--frame-inset);
+    margin-inline: calc(var(--frame-inset) * (1 - var(--e)));
+    border-top-left-radius: calc(16px * (1 - var(--e)));
+    border-top-right-radius: calc(16px * (1 - var(--e)));
+    border-top: 1px solid var(--color-border);
+    border-left: 1px solid color-mix(in srgb, var(--color-border) calc((1 - var(--e)) * 100%), transparent);
+    border-right: 1px solid color-mix(in srgb, var(--color-border) calc((1 - var(--e)) * 100%), transparent);
+    min-height: calc(100dvh - var(--frame-inset));
+    overflow-x: clip;
+  }
+
+  .window-frame--home .shell-header {
+    border-top-left-radius: calc(16px * (1 - var(--e)));
+    border-top-right-radius: calc(16px * (1 - var(--e)));
+  }
+
+  html:has(.window-frame--app),
+  body:has(.window-frame--app) {
+    height: 100dvh;
+    overflow: hidden;
+    overscroll-behavior: none;
+  }
+
+  .window-frame--app {
+    position: fixed;
+    inset: var(--frame-inset);
+    margin: 0;
+    height: auto;
+    min-height: 0;
+    border-radius: 16px;
+    border: 1px solid var(--color-border);
+    overflow: hidden;
+  }
+
+  .window-frame--app .window-main {
+    min-height: 0;
+    overflow: hidden;
+  }
+}
+
+.shell-contract-stage {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: var(--color-canvas);
+  pointer-events: none;
+}
+
+.shell-contract-window {
+  position: fixed;
+  inset: 0;
+  border-radius: 0;
+  border: 1px solid transparent;
+  background: var(--color-surface);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  transition:
+    inset 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-radius 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 180ms ease;
+}
+
+.shell-contract-stage.is-contracted .shell-contract-window {
+  inset: var(--frame-inset);
+  border-radius: 16px;
+  border-color: var(--color-border);
+}
+
+@keyframes page-enter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.page-enter {
+  animation: page-enter 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .page-enter {
+    animation: none;
+  }
+
+  .shell-contract-window {
+    transition: none;
+  }
+}
