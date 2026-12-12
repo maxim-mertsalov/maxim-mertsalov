@@ -30,49 +30,54 @@ export default async function AdminOverviewPage() {
     createdAt: Date;
   }[] = [];
 
+  let dbOnline = dbReady;
   if (dbReady) {
-    const db = getDb();
-    const [
-      [projectCount],
-      [timelineCount],
-      [aboutCount],
-      [resumeCount],
-      [unreadCount],
-      [totalMsgCount],
-      latest,
-    ] = await Promise.all([
-      db.select({ total: count() }).from(projects),
-      db.select({ total: count() }).from(timelineEntries),
-      db.select({ total: count() }).from(aboutFiles),
-      db.select({ total: count() }).from(resumes),
-      db
-        .select({ total: count() })
-        .from(contactMessages)
-        .where(eq(contactMessages.isRead, false)),
-      db.select({ total: count() }).from(contactMessages),
-      db
-        .select({
-          id: contactMessages.id,
-          name: contactMessages.name,
-          email: contactMessages.email,
-          body: contactMessages.body,
-          isRead: contactMessages.isRead,
-          createdAt: contactMessages.createdAt,
-        })
-        .from(contactMessages)
-        .orderBy(desc(contactMessages.createdAt))
-        .limit(5),
-    ]);
+    try {
+      const db = getDb();
+      const [
+        [projectCount],
+        [timelineCount],
+        [aboutCount],
+        [resumeCount],
+        [unreadCount],
+        [totalMsgCount],
+        latest,
+      ] = await Promise.all([
+        db.select({ total: count() }).from(projects),
+        db.select({ total: count() }).from(timelineEntries),
+        db.select({ total: count() }).from(aboutFiles),
+        db.select({ total: count() }).from(resumes),
+        db
+          .select({ total: count() })
+          .from(contactMessages)
+          .where(eq(contactMessages.isRead, false)),
+        db.select({ total: count() }).from(contactMessages),
+        db
+          .select({
+            id: contactMessages.id,
+            name: contactMessages.name,
+            email: contactMessages.email,
+            body: contactMessages.body,
+            isRead: contactMessages.isRead,
+            createdAt: contactMessages.createdAt,
+          })
+          .from(contactMessages)
+          .orderBy(desc(contactMessages.createdAt))
+          .limit(5),
+      ]);
 
-    stats = {
-      projects: projectCount?.total ?? 0,
-      timeline: timelineCount?.total ?? 0,
-      about: aboutCount?.total ?? 0,
-      resumes: resumeCount?.total ?? 0,
-      unreadMessages: unreadCount?.total ?? 0,
-      totalMessages: totalMsgCount?.total ?? 0,
-    };
-    recentMessages = latest;
+      stats = {
+        projects: projectCount?.total ?? 0,
+        timeline: timelineCount?.total ?? 0,
+        about: aboutCount?.total ?? 0,
+        resumes: resumeCount?.total ?? 0,
+        unreadMessages: unreadCount?.total ?? 0,
+        totalMessages: totalMsgCount?.total ?? 0,
+      };
+      recentMessages = latest;
+    } catch {
+      dbOnline = false;
+    }
   }
 
   return (
@@ -86,8 +91,14 @@ export default async function AdminOverviewPage() {
         </div>
 
         <span className="border-border bg-bg text-fg-muted inline-flex items-center gap-2 rounded-md border px-3 py-1.5 text-xs">
-          <Database className={dbReady ? "text-green h-3.5 w-3.5" : "text-red h-3.5 w-3.5"} />
-          <span>{dbReady ? "Neon connected" : "DATABASE_URL missing"}</span>
+          <Database className={dbOnline ? "text-green h-3.5 w-3.5" : "text-red h-3.5 w-3.5"} />
+          <span>
+            {dbOnline
+              ? "Neon connected"
+              : dbReady
+                ? "Neon unreachable (fallback)"
+                : "DATABASE_URL missing"}
+          </span>
         </span>
       </div>
 
@@ -96,7 +107,7 @@ export default async function AdminOverviewPage() {
           { label: "Timeline", value: stats.timeline, href: "/admin/timeline" },
           { label: "Projects", value: stats.projects, href: "/admin/projects" },
           { label: "About files", value: stats.about, href: "/admin/about" },
-          { label: "Resumes", value: stats.resumes },
+          { label: "Resumes", value: stats.resumes, href: "/admin/resume" },
           {
             label: "Unread inbox",
             value: stats.unreadMessages,

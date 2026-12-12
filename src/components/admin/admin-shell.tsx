@@ -31,8 +31,6 @@ type NavItem = {
   href: string;
   icon: React.ReactNode;
   badge?: number;
-  disabled?: boolean;
-  soon?: string;
 };
 
 export function AdminShell({ session, unreadCount, children }: AdminShellProps) {
@@ -75,8 +73,6 @@ export function AdminShell({ session, unreadCount, children }: AdminShellProps) 
       label: "resume",
       href: "/admin/resume",
       icon: <FileText className="h-4 w-4" />,
-      disabled: true,
-      soon: "stage 5",
     },
   ];
 
@@ -86,23 +82,6 @@ export function AdminShell({ session, unreadCount, children }: AdminShellProps) 
   const navList = (
     <nav className="flex-1 space-y-1 p-3" aria-label="Admin navigation">
       {navItems.map((item) => {
-        if (item.disabled) {
-          return (
-            <div
-              key={item.href}
-              className="text-fg-subtle/60 flex items-center justify-between rounded-md px-3 py-2 text-xs select-none"
-            >
-              <span className="flex items-center gap-2.5">
-                {item.icon}
-                <span>{item.label}</span>
-              </span>
-              <span className="border-border/60 rounded border px-1.5 py-0.5 text-[10px]">
-                {item.soon}
-              </span>
-            </div>
-          );
-        }
-
         const active = isActive(item.href);
         return (
           <Link
