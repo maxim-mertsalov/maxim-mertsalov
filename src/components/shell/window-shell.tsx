@@ -13,6 +13,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { cn } from "@/lib/utils";
 import { Header } from "./header";
 import { CommandPalette } from "./command-palette";
+import { AchievementToastHost } from "./achievement-toast-host";
 
 type ShellContextValue = {
   navigateTo: (href: string) => void;
@@ -209,6 +210,7 @@ export function WindowShell({ children }: { children: React.ReactNode }) {
       )}
 
       <CommandPalette open={commandOpen} onClose={() => setCommandOpen(false)} />
+      <AchievementToastHost isHome={isHome} />
     </ShellContext.Provider>
   );
 }

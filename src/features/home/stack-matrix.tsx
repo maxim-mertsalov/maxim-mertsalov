@@ -1,6 +1,7 @@
 import { Cpu } from "lucide-react";
 import type { SkillGroup } from "@/db/schema";
 import type { GitHubOverview } from "@/lib/github";
+import { SecretCatWord } from "./secret-cat";
 
 type StackMatrixProps = {
   skillGroups: SkillGroup[];
@@ -15,7 +16,9 @@ export function StackMatrix({ skillGroups, github }: StackMatrixProps) {
           <div>
             <div className="text-fg-subtle flex items-center gap-2 text-xs">
               <Cpu className="text-accent h-3.5 w-3.5" />
-              <span>$ cat stack.toml</span>
+              <span>
+                $ <SecretCatWord /> stack.toml
+              </span>
             </div>
             <h2 className="text-fg mt-2 text-2xl font-normal tracking-tight">
               Core Stack &amp; Languages

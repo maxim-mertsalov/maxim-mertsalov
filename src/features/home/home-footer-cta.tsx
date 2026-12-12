@@ -1,6 +1,7 @@
 import { ArrowUpRight, Mail, Terminal } from "lucide-react";
 import type { PublicProfile } from "@/lib/content";
 import { ShellLink } from "@components/shell/shell-link";
+import { TrophyCounter } from "./trophy-counter";
 
 export function HomeFooterCta({ profile }: { profile: PublicProfile }) {
   return (
@@ -40,9 +41,13 @@ export function HomeFooterCta({ profile }: { profile: PublicProfile }) {
         </div>
 
         <div className="text-fg-subtle mt-10 flex flex-col items-start justify-between gap-4 text-xs sm:flex-row sm:items-center">
-          <span>
-            {profile.name} · {profile.location}
-          </span>
+          <div className="flex flex-wrap items-center gap-3">
+            <span>
+              {profile.name} · {profile.location}
+            </span>
+            <span className="text-border">·</span>
+            <TrophyCounter />
+          </div>
 
           <div className="flex flex-wrap items-center gap-4">
             <a
