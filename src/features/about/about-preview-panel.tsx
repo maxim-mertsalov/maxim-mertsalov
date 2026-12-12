@@ -67,6 +67,13 @@ export function AboutPreviewPanel({
             <ArrowUpRight className="h-3 w-3" />
           </Link>
           <Link
+            href="/resume"
+            className="border-border bg-bg text-fg-muted hover:border-accent/60 hover:text-fg inline-flex items-center gap-1.5 rounded-md border px-3 py-1.5 text-xs transition-colors"
+          >
+            <span>_resume</span>
+            <ArrowUpRight className="h-3 w-3" />
+          </Link>
+          <Link
             href="/contact"
             className="border-border bg-bg text-fg-muted hover:text-fg inline-flex items-center gap-1.5 rounded-md border px-3 py-1.5 text-xs transition-colors"
           >

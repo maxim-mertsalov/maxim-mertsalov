@@ -5,7 +5,9 @@ import {
   Check,
   Code2,
   Copy,
+  Download,
   ExternalLink,
+  FileText,
   FolderGit2,
   Mail,
   Search,
@@ -79,6 +81,18 @@ export function CommandPalette({ open, onClose }: CommandPaletteProps) {
         },
       },
       {
+        id: "nav-resume",
+        label: "_resume",
+        hint: "View CV & PDF",
+        group: "Navigation",
+        keywords: "resume cv pdf experience education career",
+        icon: <FileText className="h-4 w-4" />,
+        run: () => {
+          onClose();
+          navigateTo("/resume");
+        },
+      },
+      {
         id: "nav-contact",
         label: "_contact_me",
         hint: "Send a message",
@@ -88,6 +102,18 @@ export function CommandPalette({ open, onClose }: CommandPaletteProps) {
         run: () => {
           onClose();
           navigateTo("/contact");
+        },
+      },
+      {
+        id: "act-download-pdf",
+        label: "Download Resume PDF",
+        hint: "/resume.pdf",
+        group: "Actions",
+        keywords: "download resume cv pdf export",
+        icon: <Download className="h-4 w-4" />,
+        run: () => {
+          window.open("/resume.pdf?download=1", "_blank", "noopener,noreferrer");
+          onClose();
         },
       },
       {

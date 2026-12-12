@@ -63,6 +63,7 @@ export function InteractiveTerminal({ profile }: { profile: PublicProfile }) {
           "  stack      — primary languages & systems",
           "  projects   — open /projects",
           "  about      — open /about",
+          "  resume     — open /resume",
           "  contact    — open /contact",
           "  github     — open github.com/maxim-mertsalov",
           "  clear      — reset terminal log",
@@ -89,6 +90,11 @@ export function InteractiveTerminal({ profile }: { profile: PublicProfile }) {
       case "about":
         lines = ["opening /about ..."];
         navigateTo("/about");
+        break;
+      case "resume":
+      case "cv":
+        lines = ["opening /resume ..."];
+        navigateTo("/resume");
         break;
       case "contact":
         lines = ["opening /contact ..."];
