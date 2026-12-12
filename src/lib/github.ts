@@ -72,6 +72,7 @@ function buildHeaders(): HeadersInit {
 async function fetchRepoList(url: string): Promise<GitHubRepoPayload[]> {
   const res = await fetch(url, {
     headers: buildHeaders(),
+    signal: AbortSignal.timeout(5000),
     next: { revalidate: 3600 },
   });
   if (!res.ok) return [];
