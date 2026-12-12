@@ -9,6 +9,7 @@ function stripHtml(value: string | undefined): string {
   if (!value) return "";
   return value
     .replace(/<\/li>\s*<li>/gi, "\n")
+    .replace(/<\/p>\s*<p[^>]*>/gi, "\n")
     .replace(/<br\s*\/?>/gi, "\n")
     .replace(/<[^>]+>/g, "")
     .replace(/&amp;/g, "&")
@@ -17,7 +18,20 @@ function stripHtml(value: string | undefined): string {
     .replace(/&quot;/g, '"')
     .replace(/&#39;/g, "'")
     .replace(/&nbsp;/g, " ")
+    .replace(/[ \t]+/g, " ")
     .trim();
+}
+
+function rgbaToHex(color: string | undefined): string | null {
+  if (!color) return null;
+  if (/^#[0-9a-fA-F]{6}$/.test(color.trim())) return color.trim();
+  const match = color.match(/rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/i);
+  if (!match) return null;
+  const toHex = (n: string) =>
+    Math.max(0, Math.min(255, Number(n)))
+      .toString(16)
+      .padStart(2, "0");
+  return `#${toHex(match[1])}${toHex(match[2])}${toHex(match[3])}`;
 }
 
 export function resumeToMarkdown(raw: ResumeDocument): string {
@@ -139,24 +153,94 @@ export function resumeToMarkdown(raw: ResumeDocument): string {
   return lines.join("\n").trim() + "\n";
 }
 
+type RxUrlField = { href?: string; url?: string } | string | undefined;
+
 type RxSectionItem = {
   id?: string;
+  hidden?: boolean;
   name?: string;
+  network?: string;
   company?: string;
   position?: string;
   institution?: string;
+  school?: string;
+  degree?: string;
   area?: string;
   studyType?: string;
   location?: string;
   date?: string;
+  period?: string;
   summary?: string;
   description?: string;
+  language?: string;
+  fluency?: string;
   keywords?: string[];
-  url?: { href?: string } | string;
+  url?: RxUrlField;
+  website?: RxUrlField;
 };
 
+type RxCustomField = {
+  icon?: string;
+  text?: string;
+  link?: string;
+};
+
+function extractRxUrl(field: RxUrlField): string {
+  if (!field) return "";
+  if (typeof field === "string") return field;
+  return field.url ?? field.href ?? "";
+}
+
+function extractBulletsFromHtml(html: string | undefined): string[] {
+  if (!html) return [];
+  const liMatches = Array.from(html.matchAll(/<li[^>]*>([\s\S]*?)<\/li>/gi));
+  if (liMatches.length > 0) {
+    return liMatches.map((m) => stripHtml(m[1])).filter(Boolean);
+  }
+  return stripHtml(html)
+    .split("\n")
+    .map((line) => line.replace(/^[•\-*]\s*/, "").trim())
+    .filter(Boolean);
+}
+
+function parseProjectHtml(
+  html: string | undefined,
+  keywords?: string[]
+): { stack: string[]; bullets: string[] } {
+  let stack = keywords && keywords.length > 0 ? [...keywords] : [];
+  if (!html) return { stack, bullets: [] };
+
+  const stackMatch = html.match(
+    /<p[^>]*>[\s\S]*?Tech\s*Stack\s*:?\s*<\/strong>\s*:?\s*([\s\S]*?)<\/p>/i
+  );
+  if (stack.length === 0 && stackMatch) {
+    stack = stripHtml(stackMatch[1])
+      .replace(/^:\s*/, "")
+      .split(",")
+      .map((s) => s.trim())
+      .filter(Boolean);
+  }
+
+  const bullets = extractBulletsFromHtml(html).filter(
+    (line) => !/^tech\s*stack\s*:/i.test(line)
+  );
+  return { stack, bullets };
+}
+
+function parseLanguageItem(item: RxSectionItem): { name: string; level: string } {
+  const rawName = (item.language ?? item.name ?? "").trim();
+  const explicitLevel = (item.fluency ?? item.description ?? "").trim();
+  if (explicitLevel) return { name: rawName, level: explicitLevel };
+
+  const parenMatch = rawName.match(/^(.+?)\s*\(([^)]+)\)$/);
+  if (parenMatch) {
+    return { name: parenMatch[1].trim(), level: parenMatch[2].trim() };
+  }
+  return { name: rawName, level: "" };
+}
+
 /**
- * Parses either our native ResumeDocument JSON or an RxResume (Reactive Resume v4) JSON export.
+ * Parses our native ResumeDocument JSON as well as Reactive Resume (RxResume v4 & v5) exports.
  */
 export function parseImportedResumeJson(
   rawJson: unknown,
@@ -168,37 +252,52 @@ export function parseImportedResumeJson(
 
   const obj = rawJson as Record<string, unknown>;
 
-  // Native format check
   if (obj.basics && Array.isArray(obj.experience) && Array.isArray(obj.projects)) {
     return normalizeResumeDocument(obj as unknown as ResumeDocument);
   }
 
-  // Reactive Resume v4 format check (`basics` + `sections`)
   if (obj.basics && obj.sections && typeof obj.sections === "object") {
     const b = obj.basics as Record<string, unknown>;
+    const picture = (obj.picture as { url?: string; hidden?: boolean } | undefined) ?? {};
+    const topSummary = obj.summary as { content?: string } | undefined;
     const sections = obj.sections as Record<
       string,
-      { content?: string; items?: RxSectionItem[] }
+      { content?: string; hidden?: boolean; columns?: number; items?: RxSectionItem[] }
     >;
+    const meta = obj.metadata as
+      | {
+          page?: { marginX?: number; gapY?: number };
+          design?: { colors?: { primary?: string } };
+          typography?: { body?: { fontSize?: number; lineHeight?: number } };
+        }
+      | undefined;
 
-    const extractUrl = (u: { href?: string } | string | undefined) =>
-      typeof u === "string" ? u : u?.href ?? "";
-
-    const extractBullets = (html: string | undefined): string[] =>
-      stripHtml(html)
-        .split("\n")
-        .map((line) => line.replace(/^[•\-*]\s*/, "").trim())
-        .filter(Boolean);
+    const customFields = Array.isArray(b.customFields)
+      ? (b.customFields as RxCustomField[])
+      : [];
+    const findCustomLink = (needle: string) =>
+      customFields.find(
+        (f) =>
+          (f.icon ?? "").toLowerCase().includes(needle) ||
+          (f.link ?? "").toLowerCase().includes(needle)
+      )?.link ?? "";
 
     const profiles = sections.profiles?.items ?? [];
-    const findProfile = (network: string) =>
-      extractUrl(
-        profiles.find((p) =>
-          (p.name ?? "").toLowerCase().includes(network)
-        )?.url
+    const findProfile = (network: string) => {
+      const match = profiles.find(
+        (p) =>
+          (p.network ?? p.name ?? "").toLowerCase().includes(network) ||
+          extractRxUrl(p.website ?? p.url).toLowerCase().includes(network)
       );
+      return match ? extractRxUrl(match.website ?? match.url) : "";
+    };
 
-    const summaryText = stripHtml(sections.summary?.content);
+    const visibleItems = (sec?: { items?: RxSectionItem[] }) =>
+      (sec?.items ?? []).filter((i) => !i.hidden);
+
+    const summaryText = stripHtml(topSummary?.content ?? sections.summary?.content);
+    const accent =
+      rgbaToHex(meta?.design?.colors?.primary) ?? fallback.settings.accentColor;
 
     const imported: ResumeDocument = {
       basics: {
@@ -207,17 +306,16 @@ export function parseImportedResumeJson(
         email: String(b.email ?? fallback.basics.email),
         phone: String(b.phone ?? fallback.basics.phone),
         location: String(b.location ?? fallback.basics.location),
-        website: extractUrl(b.url as { href?: string } | string) || fallback.basics.website,
-        github: findProfile("github") || fallback.basics.github,
-        linkedin: findProfile("linkedin") || fallback.basics.linkedin,
-        avatarUrl: fallback.basics.avatarUrl,
+        website:
+          extractRxUrl((b.website ?? b.url) as RxUrlField) || fallback.basics.website,
+        github: findCustomLink("github") || findProfile("github") || fallback.basics.github,
+        linkedin:
+          findCustomLink("linkedin") || findProfile("linkedin") || fallback.basics.linkedin,
+        avatarUrl: picture.url || fallback.basics.avatarUrl,
         summary: summaryText || fallback.basics.summary,
       },
-      languages: (sections.languages?.items ?? []).map((item) => ({
-        name: item.name ?? "",
-        level: item.description ?? "",
-      })),
-      skills: (sections.skills?.items ?? []).map((item, idx) => ({
+      languages: visibleItems(sections.languages).map(parseLanguageItem),
+      skills: visibleItems(sections.skills).map((item, idx) => ({
         id: item.id ?? `skill-${idx}`,
         title: item.name ?? "Skills",
         items:
@@ -228,38 +326,59 @@ export function parseImportedResumeJson(
                 .map((s) => s.trim())
                 .filter(Boolean),
       })),
-      education: (sections.education?.items ?? []).map((item, idx) => ({
+      education: visibleItems(sections.education).map((item, idx) => ({
         id: item.id ?? `edu-${idx}`,
-        institution: item.institution ?? "",
-        degree: [item.studyType, item.area].filter(Boolean).join(" in "),
+        institution: item.school ?? item.institution ?? "",
+        degree:
+          item.degree ||
+          [item.studyType, item.area].filter(Boolean).join(" in "),
         location: item.location ?? "",
-        period: item.date ?? "",
-        details: stripHtml(item.summary),
+        period: item.period ?? item.date ?? "",
+        details: stripHtml(item.description ?? item.summary),
       })),
-      experience: (sections.experience?.items ?? []).map((item, idx) => ({
+      experience: visibleItems(sections.experience).map((item, idx) => ({
         id: item.id ?? `exp-${idx}`,
         company: item.company ?? "",
         role: item.position ?? "",
         location: item.location ?? "",
-        period: item.date ?? "",
-        bullets: extractBullets(item.summary),
+        period: item.period ?? item.date ?? "",
+        bullets: extractBulletsFromHtml(item.description ?? item.summary),
       })),
-      projects: (sections.projects?.items ?? []).map((item, idx) => ({
-        id: item.id ?? `proj-${idx}`,
-        name: item.name ?? "",
-        period: item.date ?? "",
-        stack: item.keywords ?? [],
-        url: extractUrl(item.url) || undefined,
-        bullets: extractBullets(item.summary),
-      })),
+      projects: visibleItems(sections.projects).map((item, idx) => {
+        const parsedProj = parseProjectHtml(
+          item.description ?? item.summary,
+          item.keywords
+        );
+        return {
+          id: item.id ?? `proj-${idx}`,
+          name: item.name ?? "",
+          period: item.period ?? item.date ?? "",
+          stack: parsedProj.stack,
+          url: extractRxUrl(item.website ?? item.url) || undefined,
+          bullets: parsedProj.bullets,
+        };
+      }),
       customSections: [],
-      settings: fallback.settings,
+      settings: {
+        ...fallback.settings,
+        accentColor: accent,
+        showAvatar:
+          typeof picture.hidden === "boolean"
+            ? !picture.hidden
+            : fallback.settings.showAvatar,
+        fontSize: meta?.typography?.body?.fontSize ?? fallback.settings.fontSize,
+        lineHeight:
+          meta?.typography?.body?.lineHeight ?? fallback.settings.lineHeight,
+        pageMargin: meta?.page?.marginX
+          ? Math.max(10, Math.min(48, Math.round(meta.page.marginX)))
+          : fallback.settings.pageMargin,
+      },
     };
 
     return normalizeResumeDocument(imported);
   }
 
   throw new Error(
-    "Unrecognized resume JSON format. Expected native or RxResume v4 JSON."
+    "Unrecognized resume JSON format. Expected native or RxResume JSON."
   );
 }

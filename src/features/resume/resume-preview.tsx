@@ -126,7 +126,7 @@ export function ResumePreview({
             minHeight: `${A4_HEIGHT_PX}px`,
             transform: `scale(${scale})`,
             transformOrigin: "top left",
-            padding: `${marginPx}px`,
+            padding: `${Math.round(marginPx * 0.85)}px ${marginPx}px`,
             fontFamily: fontStack(settings.fontFamily),
             fontSize: `${basePx}px`,
             lineHeight: settings.lineHeight,

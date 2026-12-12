@@ -11,7 +11,7 @@ import { cn } from "@/lib/utils";
 import { moveItem } from "./editor-primitives";
 
 const ACCENT_PRESETS = [
-  { label: "Rust", hex: "#9f3a2f" },
+  { label: "Rust", hex: "#a0442a" },
   { label: "Cobalt", hex: "#1d4ed8" },
   { label: "Forest", hex: "#15803d" },
   { label: "Slate", hex: "#1f2937" },
@@ -271,8 +271,8 @@ export function ResumeStyleLayoutEditor({
           <RangeSlider
             label="Page margin"
             display={`${settings.pageMargin} pt`}
-            min={20}
-            max={50}
+            min={10}
+            max={48}
             step={2}
             value={settings.pageMargin}
             onChange={(pageMargin) => patch({ pageMargin })}
@@ -280,7 +280,7 @@ export function ResumeStyleLayoutEditor({
           <RangeSlider
             label="Section gap"
             display={`${settings.sectionGap} pt`}
-            min={6}
+            min={4}
             max={20}
             step={1}
             value={settings.sectionGap}

@@ -1,5 +1,6 @@
 import {
   Document,
+  Font,
   Image,
   Link,
   Page,
@@ -13,6 +14,9 @@ import {
   normalizeResumeDocument,
 } from "./defaults";
 import { PdfIcon, type PdfIconName } from "./pdf-icons";
+
+// Prevent awkward mid-word hyphenation of technical terms like "Actix-Web" or "Docker"
+Font.registerHyphenationCallback((word) => [word]);
 
 function resolveFonts(family: ResumeFontFamily) {
   switch (family) {
@@ -46,7 +50,8 @@ export function ResumePdfDocument({ data }: { data: ResumeDocument }) {
 
   const styles = StyleSheet.create({
     page: {
-      padding: settings.pageMargin,
+      paddingVertical: Math.round(settings.pageMargin * 0.85),
+      paddingHorizontal: settings.pageMargin,
       fontFamily: fonts.regular,
       fontSize: baseSize,
       lineHeight: settings.lineHeight,
@@ -56,18 +61,18 @@ export function ResumePdfDocument({ data }: { data: ResumeDocument }) {
     headerRow: {
       flexDirection: "row",
       alignItems: "center",
-      gap: 14,
-      marginBottom: settings.sectionGap + 4,
+      gap: 12,
+      marginBottom: settings.sectionGap + 2,
     },
     avatar: {
-      width: 66,
-      height: 66,
+      width: 62,
+      height: 62,
       objectFit: "cover",
       borderRadius:
         settings.avatarShape === "circle"
-          ? 33
+          ? 31
           : settings.avatarShape === "rounded"
-            ? 6
+            ? 5
             : 0,
     },
     headerInfo: {
@@ -149,7 +154,7 @@ export function ResumePdfDocument({ data }: { data: ResumeDocument }) {
       lineHeight: 1.32,
     },
     entryBlock: {
-      marginBottom: 6.5,
+      marginBottom: 4.5,
     },
     entryHeader: {
       flexDirection: "row",
@@ -211,7 +216,7 @@ export function ResumePdfDocument({ data }: { data: ResumeDocument }) {
   });
 
   const renderSectionHeader = (title: string, icon: PdfIconName) => (
-    <View style={styles.sectionHeader}>
+    <View style={styles.sectionHeader} minPresenceAhead={40}>
       {settings.showSectionIcons && (
         <PdfIcon name={icon} color={accent} size={baseSize * 1.05} />
       )}
@@ -377,6 +382,7 @@ export function ResumePdfDocument({ data }: { data: ResumeDocument }) {
                 {doc.education.map((ed, idx) => (
                   <View
                     key={ed.id}
+                    wrap={false}
                     style={[
                       styles.entryBlock,
                       idx === doc.education.length - 1 ? { marginBottom: 0 } : {},
@@ -409,6 +415,7 @@ export function ResumePdfDocument({ data }: { data: ResumeDocument }) {
                 {doc.experience.map((exp, idx) => (
                   <View
                     key={exp.id}
+                    wrap={false}
                     style={[
                       styles.entryBlock,
                       idx === doc.experience.length - 1 ? { marginBottom: 0 } : {},
@@ -444,6 +451,7 @@ export function ResumePdfDocument({ data }: { data: ResumeDocument }) {
                 {doc.projects.map((proj, idx) => (
                   <View
                     key={proj.id}
+                    wrap={false}
                     style={[
                       styles.entryBlock,
                       idx === doc.projects.length - 1 ? { marginBottom: 0 } : {},
@@ -494,6 +502,7 @@ export function ResumePdfDocument({ data }: { data: ResumeDocument }) {
                 {section.items.map((item, idx) => (
                   <View
                     key={item.id}
+                    wrap={false}
                     style={[
                       styles.entryBlock,
                       idx === section.items.length - 1 ? { marginBottom: 0 } : {},

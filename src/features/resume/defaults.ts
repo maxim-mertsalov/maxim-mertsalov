@@ -36,15 +36,15 @@ export type NormalizedResumeDocument = Omit<
 };
 
 export const DEFAULT_RESUME_SETTINGS: NormalizedResumeSettings = {
-  accentColor: "#9f3a2f",
+  accentColor: "#a0442a",
   showAvatar: true,
   avatarShape: "rounded",
   showSectionIcons: true,
   fontFamily: "sans",
   fontSize: 9.5,
-  lineHeight: 1.38,
-  pageMargin: 32,
-  sectionGap: 11,
+  lineHeight: 1.34,
+  pageMargin: 18,
+  sectionGap: 8,
   skillsColumns: 4,
   languagesColumns: 4,
   sectionOrder: [...DEFAULT_SECTION_ORDER],
@@ -346,7 +346,7 @@ export const resumeDocumentSchema = z.object({
     fontFamily: z.enum(["sans", "serif", "mono"]).optional(),
     fontSize: z.number().min(8).max(12).optional(),
     lineHeight: z.number().min(1.15).max(1.7).optional(),
-    pageMargin: z.number().min(16).max(60).optional(),
+    pageMargin: z.number().min(10).max(60).optional(),
     sectionGap: z.number().min(4).max(24).optional(),
     skillsColumns: z.union([z.literal(2), z.literal(3), z.literal(4)]).optional(),
     languagesColumns: z.union([z.literal(2), z.literal(3), z.literal(4)]).optional(),

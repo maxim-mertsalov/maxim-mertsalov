@@ -297,7 +297,7 @@ export function ResumePreviewSections({
                 showIcon={showIcons}
                 basePx={basePx}
               />
-              <div className="flex flex-col gap-2.5">
+              <div className="flex flex-col gap-1.5">
                 {doc.projects.map((proj) => (
                   <div key={proj.id}>
                     <EntryHeader
