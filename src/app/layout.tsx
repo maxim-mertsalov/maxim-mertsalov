@@ -17,6 +17,16 @@ export const metadata: Metadata = {
     template: `%s | ${siteConfig.name}`,
   },
   description: `${siteConfig.name} — ${siteConfig.role}. ${siteConfig.tagline}`,
+  authors: [{ name: siteConfig.name, url: siteConfig.baseUrl }],
+  creator: siteConfig.name,
+  manifest: "/manifest.webmanifest",
+  alternates: {
+    canonical: "/",
+  },
+  robots: {
+    index: true,
+    follow: true,
+  },
   openGraph: {
     title: `${siteConfig.name} — ${siteConfig.role}`,
     siteName: siteConfig.name,
@@ -24,6 +34,11 @@ export const metadata: Metadata = {
     url: siteConfig.baseUrl,
     type: "website",
     locale: "en_US",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: `${siteConfig.name} — ${siteConfig.role}`,
+    description: siteConfig.tagline,
   },
   verification: {
     google: "7jDV39ogN1lCnxOb6tD4vSRVOlmtemM0pnc_8vz_V_k",

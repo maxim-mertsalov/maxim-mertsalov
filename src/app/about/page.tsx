@@ -16,6 +16,7 @@ export const metadata: Metadata = {
   title: "About Me",
   description:
     "Interactive IDE view of Maksym Mertsalov's engineering profile, tech stack, timeline, and personal notes.",
+  alternates: { canonical: "/about" },
 };
 
 export default async function AboutPage() {

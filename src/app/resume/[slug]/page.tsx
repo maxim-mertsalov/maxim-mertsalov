@@ -15,6 +15,7 @@ export async function generateMetadata({
   return {
     title: `${resume.name} · Resume`,
     description: resume.data.basics.headline,
+    alternates: { canonical: `/resume/${resume.slug}` },
   };
 }
 
