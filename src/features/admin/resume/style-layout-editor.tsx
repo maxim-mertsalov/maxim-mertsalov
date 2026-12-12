@@ -8,11 +8,7 @@ import {
   type NormalizedResumeDocument,
 } from "@/features/resume/defaults";
 import { cn } from "@/lib/utils";
-
-type Props = {
-  doc: NormalizedResumeDocument;
-  onChange: (next: NormalizedResumeDocument) => void;
-};
+import { moveItem } from "./editor-primitives";
 
 const ACCENT_PRESETS = [
   { label: "Rust", hex: "#9f3a2f" },
@@ -22,40 +18,96 @@ const ACCENT_PRESETS = [
   { label: "Violet", hex: "#6d28d9" },
 ];
 
-export function ResumeStyleLayoutEditor({ doc, onChange }: Props) {
+function SegmentPicker<T extends string | number>({
+  label,
+  options,
+  value,
+  onSelect,
+}: {
+  label: string;
+  options: readonly T[];
+  value: T;
+  onSelect: (val: T) => void;
+}) {
+  return (
+    <div>
+      <div className="text-fg-subtle mb-1.5 text-[11px]">{label}</div>
+      <div className="grid grid-cols-3 gap-1">
+        {options.map((opt) => (
+          <button
+            key={String(opt)}
+            type="button"
+            onClick={() => onSelect(opt)}
+            className={cn(
+              "cursor-pointer rounded border py-1 text-[11px] capitalize",
+              value === opt
+                ? "border-accent bg-accent/15 text-fg"
+                : "border-border bg-surface text-fg-muted hover:text-fg"
+            )}
+          >
+            {String(opt)}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function RangeSlider({
+  label,
+  display,
+  min,
+  max,
+  step,
+  value,
+  onChange,
+}: {
+  label: string;
+  display: string;
+  min: number;
+  max: number;
+  step: number;
+  value: number;
+  onChange: (val: number) => void;
+}) {
+  return (
+    <label className="space-y-1">
+      <div className="flex justify-between text-[11px]">
+        <span className="text-fg-subtle">{label}</span>
+        <span className="text-fg">{display}</span>
+      </div>
+      <input
+        type="range"
+        min={min}
+        max={max}
+        step={step}
+        value={value}
+        onChange={(e) => onChange(Number(e.target.value))}
+        className="accent-accent w-full"
+      />
+    </label>
+  );
+}
+
+export function ResumeStyleLayoutEditor({
+  doc,
+  onChange,
+}: {
+  doc: NormalizedResumeDocument;
+  onChange: (next: NormalizedResumeDocument) => void;
+}) {
   const { settings } = doc;
   const hiddenSet = new Set(settings.hiddenSections);
 
-  const patchSettings = (
-    partial: Partial<NormalizedResumeDocument["settings"]>
-  ) => {
-    onChange({
-      ...doc,
-      settings: { ...settings, ...partial },
-    });
-  };
-
-  const moveSection = (idx: number, dir: -1 | 1) => {
-    const target = idx + dir;
-    if (target < 0 || target >= settings.sectionOrder.length) return;
-    const copy = [...settings.sectionOrder];
-    [copy[idx], copy[target]] = [copy[target], copy[idx]];
-    patchSettings({ sectionOrder: copy });
+  const patch = (partial: Partial<NormalizedResumeDocument["settings"]>) => {
+    onChange({ ...doc, settings: { ...settings, ...partial } });
   };
 
   const toggleSection = (key: string) => {
-    const nextHidden = hiddenSet.has(key)
-      ? settings.hiddenSections.filter((k) => k !== key)
-      : [...settings.hiddenSections, key];
-    patchSettings({ hiddenSections: nextHidden });
-  };
-
-  const renameSection = (key: string, title: string) => {
-    patchSettings({
-      sectionTitles: {
-        ...settings.sectionTitles,
-        [key]: title,
-      },
+    patch({
+      hiddenSections: hiddenSet.has(key)
+        ? settings.hiddenSections.filter((k) => k !== key)
+        : [...settings.hiddenSections, key],
     });
   };
 
@@ -64,9 +116,7 @@ export function ResumeStyleLayoutEditor({ doc, onChange }: Props) {
       const id = key.slice("custom:".length);
       return doc.customSections.find((s) => s.id === id)?.title ?? "Custom";
     }
-    return (
-      DEFAULT_SECTION_TITLES[key as keyof typeof DEFAULT_SECTION_TITLES] ?? key
-    );
+    return DEFAULT_SECTION_TITLES[key as keyof typeof DEFAULT_SECTION_TITLES] ?? key;
   };
 
   return (
@@ -74,16 +124,12 @@ export function ResumeStyleLayoutEditor({ doc, onChange }: Props) {
       <div className="border-border bg-bg/60 rounded-xl border p-4">
         <div className="flex items-center justify-between gap-2">
           <span className="text-fg">Section Order, Visibility &amp; Titles</span>
-          <span className="text-fg-subtle text-[10px]">
-            top to bottom on A4
-          </span>
+          <span className="text-fg-subtle text-[10px]">top to bottom on A4</span>
         </div>
 
         <div className="mt-3 space-y-2">
           {settings.sectionOrder.map((key, idx) => {
             const isHidden = hiddenSet.has(key);
-            const titleVal = settings.sectionTitles[key] ?? defaultLabelFor(key);
-
             return (
               <div
                 key={key}
@@ -95,50 +141,46 @@ export function ResumeStyleLayoutEditor({ doc, onChange }: Props) {
                 <div className="flex shrink-0 items-center gap-0.5">
                   <button
                     type="button"
-                    onClick={() => moveSection(idx, -1)}
+                    onClick={() =>
+                      patch({ sectionOrder: moveItem(settings.sectionOrder, idx, -1) })
+                    }
                     disabled={idx === 0}
                     className="text-fg-subtle hover:text-fg cursor-pointer p-1 disabled:opacity-30"
-                    title="Move up"
                   >
                     <ArrowUp className="h-3.5 w-3.5" />
                   </button>
                   <button
                     type="button"
-                    onClick={() => moveSection(idx, 1)}
+                    onClick={() =>
+                      patch({ sectionOrder: moveItem(settings.sectionOrder, idx, 1) })
+                    }
                     disabled={idx === settings.sectionOrder.length - 1}
                     className="text-fg-subtle hover:text-fg cursor-pointer p-1 disabled:opacity-30"
-                    title="Move down"
                   >
                     <ArrowDown className="h-3.5 w-3.5" />
                   </button>
                 </div>
 
                 <input
-                  value={titleVal}
-                  onChange={(e) => renameSection(key, e.target.value)}
+                  value={settings.sectionTitles[key] ?? defaultLabelFor(key)}
+                  onChange={(e) =>
+                    patch({
+                      sectionTitles: { ...settings.sectionTitles, [key]: e.target.value },
+                    })
+                  }
                   className="border-border bg-bg text-fg focus:border-blue min-w-0 flex-1 rounded border px-2 py-1 text-xs focus:outline-none"
                 />
-
-                <span className="text-fg-subtle hidden shrink-0 text-[10px] sm:inline">
-                  {key}
-                </span>
 
                 <button
                   type="button"
                   onClick={() => toggleSection(key)}
                   className={cn(
                     "cursor-pointer rounded p-1 transition-colors",
-                    isHidden
-                      ? "text-fg-subtle hover:text-fg"
-                      : "text-green hover:text-fg"
+                    isHidden ? "text-fg-subtle hover:text-fg" : "text-green hover:text-fg"
                   )}
                   title={isHidden ? "Show section" : "Hide section"}
                 >
-                  {isHidden ? (
-                    <EyeOff className="h-3.5 w-3.5" />
-                  ) : (
-                    <Eye className="h-3.5 w-3.5" />
-                  )}
+                  {isHidden ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
                 </button>
               </div>
             );
@@ -152,7 +194,7 @@ export function ResumeStyleLayoutEditor({ doc, onChange }: Props) {
           <button
             type="button"
             onClick={() =>
-              patchSettings({
+              patch({
                 ...DEFAULT_RESUME_SETTINGS,
                 sectionOrder: settings.sectionOrder,
                 hiddenSections: settings.hiddenSections,
@@ -166,204 +208,96 @@ export function ResumeStyleLayoutEditor({ doc, onChange }: Props) {
           </button>
         </div>
 
-        <div className="space-y-2">
-          <div className="text-fg-subtle text-[11px]">Accent color</div>
-          <div className="flex flex-wrap items-center gap-2">
-            {ACCENT_PRESETS.map((preset) => (
-              <button
-                key={preset.hex}
-                type="button"
-                onClick={() => patchSettings({ accentColor: preset.hex })}
-                className={cn(
-                  "flex cursor-pointer items-center gap-1.5 rounded-md border px-2 py-1 text-[11px]",
-                  settings.accentColor.toLowerCase() === preset.hex
-                    ? "border-fg text-fg"
-                    : "border-border text-fg-muted hover:text-fg"
-                )}
-              >
-                <span
-                  className="h-3 w-3 rounded-full"
-                  style={{ backgroundColor: preset.hex }}
-                />
-                <span>{preset.label}</span>
-              </button>
-            ))}
-            <input
-              type="color"
-              value={settings.accentColor}
-              onChange={(e) => patchSettings({ accentColor: e.target.value })}
-              className="border-border h-7 w-9 cursor-pointer rounded border bg-transparent"
-              aria-label="Custom accent color"
-            />
-          </div>
-        </div>
-
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          <div>
-            <div className="text-fg-subtle mb-1.5 text-[11px]">Font family</div>
-            <div className="grid grid-cols-3 gap-1">
-              {(["sans", "serif", "mono"] as ResumeFontFamily[]).map((fam) => (
-                <button
-                  key={fam}
-                  type="button"
-                  onClick={() => patchSettings({ fontFamily: fam })}
-                  className={cn(
-                    "cursor-pointer rounded border py-1.5 text-[11px] capitalize",
-                    settings.fontFamily === fam
-                      ? "border-accent bg-accent/15 text-fg"
-                      : "border-border bg-surface text-fg-muted hover:text-fg"
-                  )}
-                >
-                  {fam}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div>
-            <div className="text-fg-subtle mb-1.5 text-[11px]">Avatar shape</div>
-            <div className="grid grid-cols-3 gap-1">
-              {(["rounded", "circle", "square"] as ResumeAvatarShape[]).map(
-                (shape) => (
-                  <button
-                    key={shape}
-                    type="button"
-                    onClick={() => patchSettings({ avatarShape: shape })}
-                    className={cn(
-                      "cursor-pointer rounded border py-1.5 text-[11px] capitalize",
-                      settings.avatarShape === shape
-                        ? "border-accent bg-accent/15 text-fg"
-                        : "border-border bg-surface text-fg-muted hover:text-fg"
-                    )}
-                  >
-                    {shape}
-                  </button>
-                )
+        <div className="flex flex-wrap items-center gap-2">
+          {ACCENT_PRESETS.map((preset) => (
+            <button
+              key={preset.hex}
+              type="button"
+              onClick={() => patch({ accentColor: preset.hex })}
+              className={cn(
+                "flex cursor-pointer items-center gap-1.5 rounded-md border px-2 py-1 text-[11px]",
+                settings.accentColor.toLowerCase() === preset.hex
+                  ? "border-fg text-fg"
+                  : "border-border text-fg-muted hover:text-fg"
               )}
-            </div>
-          </div>
+            >
+              <span
+                className="h-3 w-3 rounded-full"
+                style={{ backgroundColor: preset.hex }}
+              />
+              <span>{preset.label}</span>
+            </button>
+          ))}
+          <input
+            type="color"
+            value={settings.accentColor}
+            onChange={(e) => patch({ accentColor: e.target.value })}
+            className="border-border h-7 w-9 cursor-pointer rounded border bg-transparent"
+            aria-label="Custom accent color"
+          />
         </div>
 
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          <label className="space-y-1">
-            <div className="flex justify-between text-[11px]">
-              <span className="text-fg-subtle">Font size</span>
-              <span className="text-fg">{settings.fontSize} pt</span>
-            </div>
-            <input
-              type="range"
-              min={8.5}
-              max={11.5}
-              step={0.25}
-              value={settings.fontSize}
-              onChange={(e) =>
-                patchSettings({ fontSize: Number(e.target.value) })
-              }
-              className="accent-accent w-full"
-            />
-          </label>
-
-          <label className="space-y-1">
-            <div className="flex justify-between text-[11px]">
-              <span className="text-fg-subtle">Line height</span>
-              <span className="text-fg">{settings.lineHeight.toFixed(2)}</span>
-            </div>
-            <input
-              type="range"
-              min={1.2}
-              max={1.6}
-              step={0.02}
-              value={settings.lineHeight}
-              onChange={(e) =>
-                patchSettings({ lineHeight: Number(e.target.value) })
-              }
-              className="accent-accent w-full"
-            />
-          </label>
-
-          <label className="space-y-1">
-            <div className="flex justify-between text-[11px]">
-              <span className="text-fg-subtle">Page margin</span>
-              <span className="text-fg">{settings.pageMargin} pt</span>
-            </div>
-            <input
-              type="range"
-              min={20}
-              max={50}
-              step={2}
-              value={settings.pageMargin}
-              onChange={(e) =>
-                patchSettings({ pageMargin: Number(e.target.value) })
-              }
-              className="accent-accent w-full"
-            />
-          </label>
-
-          <label className="space-y-1">
-            <div className="flex justify-between text-[11px]">
-              <span className="text-fg-subtle">Section gap</span>
-              <span className="text-fg">{settings.sectionGap} pt</span>
-            </div>
-            <input
-              type="range"
-              min={6}
-              max={20}
-              step={1}
-              value={settings.sectionGap}
-              onChange={(e) =>
-                patchSettings({ sectionGap: Number(e.target.value) })
-              }
-              className="accent-accent w-full"
-            />
-          </label>
-        </div>
-
-        <div className="grid grid-cols-2 gap-3">
-          <div>
-            <div className="text-fg-subtle mb-1.5 text-[11px]">
-              Skills columns
-            </div>
-            <div className="grid grid-cols-3 gap-1">
-              {([2, 3, 4] as const).map((cols) => (
-                <button
-                  key={cols}
-                  type="button"
-                  onClick={() => patchSettings({ skillsColumns: cols })}
-                  className={cn(
-                    "cursor-pointer rounded border py-1 text-[11px]",
-                    settings.skillsColumns === cols
-                      ? "border-accent bg-accent/15 text-fg"
-                      : "border-border bg-surface text-fg-muted"
-                  )}
-                >
-                  {cols}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div>
-            <div className="text-fg-subtle mb-1.5 text-[11px]">
-              Languages columns
-            </div>
-            <div className="grid grid-cols-3 gap-1">
-              {([2, 3, 4] as const).map((cols) => (
-                <button
-                  key={cols}
-                  type="button"
-                  onClick={() => patchSettings({ languagesColumns: cols })}
-                  className={cn(
-                    "cursor-pointer rounded border py-1 text-[11px]",
-                    settings.languagesColumns === cols
-                      ? "border-accent bg-accent/15 text-fg"
-                      : "border-border bg-surface text-fg-muted"
-                  )}
-                >
-                  {cols}
-                </button>
-              ))}
-            </div>
-          </div>
+          <SegmentPicker<ResumeFontFamily>
+            label="Font family"
+            options={["sans", "serif", "mono"]}
+            value={settings.fontFamily}
+            onSelect={(fontFamily) => patch({ fontFamily })}
+          />
+          <SegmentPicker<ResumeAvatarShape>
+            label="Avatar shape"
+            options={["rounded", "circle", "square"]}
+            value={settings.avatarShape}
+            onSelect={(avatarShape) => patch({ avatarShape })}
+          />
+          <RangeSlider
+            label="Font size"
+            display={`${settings.fontSize} pt`}
+            min={8.5}
+            max={11.5}
+            step={0.25}
+            value={settings.fontSize}
+            onChange={(fontSize) => patch({ fontSize })}
+          />
+          <RangeSlider
+            label="Line height"
+            display={settings.lineHeight.toFixed(2)}
+            min={1.2}
+            max={1.6}
+            step={0.02}
+            value={settings.lineHeight}
+            onChange={(lineHeight) => patch({ lineHeight })}
+          />
+          <RangeSlider
+            label="Page margin"
+            display={`${settings.pageMargin} pt`}
+            min={20}
+            max={50}
+            step={2}
+            value={settings.pageMargin}
+            onChange={(pageMargin) => patch({ pageMargin })}
+          />
+          <RangeSlider
+            label="Section gap"
+            display={`${settings.sectionGap} pt`}
+            min={6}
+            max={20}
+            step={1}
+            value={settings.sectionGap}
+            onChange={(sectionGap) => patch({ sectionGap })}
+          />
+          <SegmentPicker<2 | 3 | 4>
+            label="Skills columns"
+            options={[2, 3, 4]}
+            value={settings.skillsColumns}
+            onSelect={(skillsColumns) => patch({ skillsColumns })}
+          />
+          <SegmentPicker<2 | 3 | 4>
+            label="Languages columns"
+            options={[2, 3, 4]}
+            value={settings.languagesColumns}
+            onSelect={(languagesColumns) => patch({ languagesColumns })}
+          />
         </div>
 
         <div className="flex flex-wrap gap-4 pt-1">
@@ -371,19 +305,16 @@ export function ResumeStyleLayoutEditor({ doc, onChange }: Props) {
             <input
               type="checkbox"
               checked={settings.showAvatar}
-              onChange={(e) => patchSettings({ showAvatar: e.target.checked })}
+              onChange={(e) => patch({ showAvatar: e.target.checked })}
               className="accent-accent"
             />
             <span>Show avatar</span>
           </label>
-
           <label className="text-fg-muted flex cursor-pointer items-center gap-2">
             <input
               type="checkbox"
               checked={settings.showSectionIcons}
-              onChange={(e) =>
-                patchSettings({ showSectionIcons: e.target.checked })
-              }
+              onChange={(e) => patch({ showSectionIcons: e.target.checked })}
               className="accent-accent"
             />
             <span>Show section icons</span>
