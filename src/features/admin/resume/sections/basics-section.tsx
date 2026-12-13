@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { Upload } from "lucide-react";
+import { Images, Upload } from "lucide-react";
+import { MediaPickerModal } from "@/components/admin/media-picker-modal";
 import type { NormalizedResumeDocument } from "@/features/resume/defaults";
 import { INPUT_CLS, SectionCard } from "../editor-primitives";
 import { MarkdownTextarea } from "../markdown-textarea";
@@ -35,6 +36,7 @@ export function BasicsSection({
   onNotify?: (tone: "saving" | "saved" | "error", msg: string) => void;
 }) {
   const [uploadingAvatar, setUploadingAvatar] = useState(false);
+  const [mediaOpen, setMediaOpen] = useState(false);
 
   const updateBasics = (
     field: keyof NormalizedResumeDocument["basics"],
@@ -49,6 +51,7 @@ export function BasicsSection({
     try {
       const form = new FormData();
       form.append("file", file);
+      form.append("folder", "resume");
       const res = await fetch("/api/admin/upload", { method: "POST", body: form });
       const data = (await res.json()) as { url?: string; error?: string };
       if (!res.ok || !data.url) {
@@ -92,6 +95,15 @@ export function BasicsSection({
               placeholder="https://avatars.githubusercontent.com/..."
               className={INPUT_CLS}
             />
+            <button
+              type="button"
+              onClick={() => setMediaOpen(true)}
+              className="border-border bg-surface text-fg-muted hover:text-fg inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-md border px-2.5 py-1.5 text-[11px] transition-colors"
+              title="Choose from uploaded media"
+            >
+              <Images className="h-3.5 w-3.5" />
+              <span>library</span>
+            </button>
             <label className="border-border bg-surface text-fg-muted hover:text-fg inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-md border px-2.5 py-1.5 text-[11px] transition-colors">
               <Upload className="h-3.5 w-3.5" />
               <span>{uploadingAvatar ? "..." : "upload"}</span>
@@ -108,6 +120,19 @@ export function BasicsSection({
               />
             </label>
           </div>
+          {mediaOpen && (
+            <MediaPickerModal
+              folder="resume"
+              currentUrl={doc.basics.avatarUrl}
+              onClose={() => setMediaOpen(false)}
+              onSelect={(url) => updateBasics("avatarUrl", url)}
+              onDeleted={(url) => {
+                if (doc.basics.avatarUrl === url) {
+                  updateBasics("avatarUrl", "");
+                }
+              }}
+            />
+          )}
         </div>
 
         <div className="sm:col-span-2">
