@@ -12,13 +12,17 @@ import {
   DEFAULT_SECTION_TITLES,
   normalizeResumeDocument,
 } from "./defaults";
-import { PdfIcon, type PdfIconName } from "./pdf-icons";
+import { PdfIcon } from "./pdf-icons";
+import { PdfRichBlocks, PdfRichInline } from "./pdf-rich-text";
 import {
   cleanDisplayUrl,
   createPdfStyles,
   isSafePublicAvatarUrl,
+  resolvePdfFonts,
   safePdfHref,
 } from "./pdf-styles";
+import { stripBulletPrefix } from "./rich-text";
+import { resolveSectionIconId } from "./section-icons";
 
 Font.registerHyphenationCallback((word) => [word]);
 
@@ -29,14 +33,29 @@ export function ResumePdfDocument({ data }: { data: ResumeDocument }) {
   const baseSize = settings.fontSize;
   const hidden = new Set(settings.hiddenSections);
   const styles = createPdfStyles(settings);
+  const fonts = resolvePdfFonts(settings.fontFamily);
 
-  const renderSectionHeader = (title: string, icon: PdfIconName) => (
-    <View style={styles.sectionHeader} minPresenceAhead={40}>
-      {settings.showSectionIcons && (
-        <PdfIcon name={icon} color={accent} size={baseSize * 1.05} />
-      )}
-      <Text style={styles.sectionTitle}>{title}</Text>
-    </View>
+  const renderSectionHeader = (sectionKey: string, title: string) => {
+    const iconId = resolveSectionIconId(sectionKey, settings.sectionIcons);
+    return (
+      <View style={styles.sectionHeader} minPresenceAhead={40}>
+        {settings.showSectionIcons && iconId !== "none" && (
+          <PdfIcon name={iconId} color={accent} size={baseSize * 1.05} />
+        )}
+        <Text style={styles.sectionTitle}>{title}</Text>
+      </View>
+    );
+  };
+
+  const renderRichBlocks = (text: string) => (
+    <PdfRichBlocks
+      text={text}
+      fonts={fonts}
+      paragraphStyle={styles.summaryText}
+      bulletRowStyle={styles.bulletRow}
+      bulletDotStyle={styles.bulletDot}
+      bulletTextStyle={styles.bulletText}
+    />
   );
 
   const showAvatarImg =
@@ -96,7 +115,7 @@ export function ResumePdfDocument({ data }: { data: ResumeDocument }) {
                 <View style={styles.contactItem}>
                   <PdfIcon name="globe" color={accent} size={baseSize * 0.95} />
                   <Link src={safePdfHref(basics.website)} style={styles.link}>
-                    Website / Portfolio
+                    {basics.websiteLabel?.trim() || cleanDisplayUrl(basics.website)}
                   </Link>
                 </View>
               ) : null}
@@ -105,7 +124,7 @@ export function ResumePdfDocument({ data }: { data: ResumeDocument }) {
                 <View style={styles.contactItem}>
                   <PdfIcon name="github" color={accent} size={baseSize * 0.95} />
                   <Link src={safePdfHref(basics.github)} style={styles.link}>
-                    {cleanDisplayUrl(basics.github)}
+                    {basics.githubLabel?.trim() || cleanDisplayUrl(basics.github)}
                   </Link>
                 </View>
               ) : null}
@@ -118,7 +137,7 @@ export function ResumePdfDocument({ data }: { data: ResumeDocument }) {
                     size={baseSize * 0.95}
                   />
                   <Link src={safePdfHref(basics.linkedin)} style={styles.link}>
-                    {cleanDisplayUrl(basics.linkedin)}
+                    {basics.linkedinLabel?.trim() || cleanDisplayUrl(basics.linkedin)}
                   </Link>
                 </View>
               ) : null}
@@ -133,10 +152,10 @@ export function ResumePdfDocument({ data }: { data: ResumeDocument }) {
             return (
               <View key={key} style={styles.section}>
                 {renderSectionHeader(
-                  settings.sectionTitles.summary ?? DEFAULT_SECTION_TITLES.summary,
-                  "summary"
+                  key,
+                  settings.sectionTitles.summary ?? DEFAULT_SECTION_TITLES.summary
                 )}
-                <Text style={styles.summaryText}>{basics.summary.trim()}</Text>
+                {renderRichBlocks(basics.summary)}
               </View>
             );
           }
@@ -145,9 +164,9 @@ export function ResumePdfDocument({ data }: { data: ResumeDocument }) {
             return (
               <View key={key} style={styles.section}>
                 {renderSectionHeader(
+                  key,
                   settings.sectionTitles.languages ??
-                    DEFAULT_SECTION_TITLES.languages,
-                  "languages"
+                    DEFAULT_SECTION_TITLES.languages
                 )}
                 <View style={styles.gridRow}>
                   {doc.languages.map((lang, idx) => (
@@ -167,8 +186,8 @@ export function ResumePdfDocument({ data }: { data: ResumeDocument }) {
             return (
               <View key={key} style={styles.section}>
                 {renderSectionHeader(
-                  settings.sectionTitles.skills ?? DEFAULT_SECTION_TITLES.skills,
-                  "skills"
+                  key,
+                  settings.sectionTitles.skills ?? DEFAULT_SECTION_TITLES.skills
                 )}
                 <View style={styles.gridRow}>
                   {doc.skills.map((cat) => (
@@ -188,9 +207,9 @@ export function ResumePdfDocument({ data }: { data: ResumeDocument }) {
             return (
               <View key={key} style={styles.section}>
                 {renderSectionHeader(
+                  key,
                   settings.sectionTitles.education ??
-                    DEFAULT_SECTION_TITLES.education,
-                  "education"
+                    DEFAULT_SECTION_TITLES.education
                 )}
                 {doc.education.map((ed, idx) => (
                   <View
@@ -208,9 +227,7 @@ export function ResumePdfDocument({ data }: { data: ResumeDocument }) {
                     <Text style={styles.entrySub}>
                       {[ed.degree, ed.location].filter(Boolean).join(" · ")}
                     </Text>
-                    {ed.details ? (
-                      <Text style={styles.summaryText}>{ed.details}</Text>
-                    ) : null}
+                    {ed.details.trim() ? renderRichBlocks(ed.details) : null}
                   </View>
                 ))}
               </View>
@@ -221,9 +238,9 @@ export function ResumePdfDocument({ data }: { data: ResumeDocument }) {
             return (
               <View key={key} style={styles.section}>
                 {renderSectionHeader(
+                  key,
                   settings.sectionTitles.experience ??
-                    DEFAULT_SECTION_TITLES.experience,
-                  "experience"
+                    DEFAULT_SECTION_TITLES.experience
                 )}
                 {doc.experience.map((exp, idx) => (
                   <View
@@ -241,12 +258,17 @@ export function ResumePdfDocument({ data }: { data: ResumeDocument }) {
                     <Text style={styles.entrySub}>
                       {[exp.role, exp.location].filter(Boolean).join(" · ")}
                     </Text>
-                    {exp.bullets.map((bullet, bIdx) => (
-                      <View key={bIdx} style={styles.bulletRow}>
-                        <Text style={styles.bulletDot}>•</Text>
-                        <Text style={styles.bulletText}>{bullet}</Text>
-                      </View>
-                    ))}
+                    {exp.bullets
+                      .map((b) => stripBulletPrefix(b))
+                      .filter(Boolean)
+                      .map((bullet, bIdx) => (
+                        <View key={bIdx} style={styles.bulletRow}>
+                          <Text style={styles.bulletDot}>•</Text>
+                          <Text style={styles.bulletText}>
+                            <PdfRichInline text={bullet} fonts={fonts} />
+                          </Text>
+                        </View>
+                      ))}
                   </View>
                 ))}
               </View>
@@ -257,9 +279,9 @@ export function ResumePdfDocument({ data }: { data: ResumeDocument }) {
             return (
               <View key={key} style={styles.section}>
                 {renderSectionHeader(
+                  key,
                   settings.sectionTitles.projects ??
-                    DEFAULT_SECTION_TITLES.projects,
-                  "projects"
+                    DEFAULT_SECTION_TITLES.projects
                 )}
                 {doc.projects.map((proj, idx) => {
                   const href = proj.url ? safePdfHref(proj.url) : "";
@@ -288,12 +310,17 @@ export function ResumePdfDocument({ data }: { data: ResumeDocument }) {
                           {proj.stack.join(", ")}
                         </Text>
                       ) : null}
-                      {proj.bullets.map((bullet, bIdx) => (
-                        <View key={bIdx} style={styles.bulletRow}>
-                          <Text style={styles.bulletDot}>•</Text>
-                          <Text style={styles.bulletText}>{bullet}</Text>
-                        </View>
-                      ))}
+                      {proj.bullets
+                        .map((b) => stripBulletPrefix(b))
+                        .filter(Boolean)
+                        .map((bullet, bIdx) => (
+                          <View key={bIdx} style={styles.bulletRow}>
+                            <Text style={styles.bulletDot}>•</Text>
+                            <Text style={styles.bulletText}>
+                              <PdfRichInline text={bullet} fonts={fonts} />
+                            </Text>
+                          </View>
+                        ))}
                     </View>
                   );
                 })}
@@ -309,8 +336,8 @@ export function ResumePdfDocument({ data }: { data: ResumeDocument }) {
             return (
               <View key={key} style={styles.section}>
                 {renderSectionHeader(
-                  settings.sectionTitles[key] ?? section.title,
-                  "custom"
+                  key,
+                  settings.sectionTitles[key] ?? section.title
                 )}
                 {section.items.map((item, idx) => {
                   const href = item.url ? safePdfHref(item.url) : "";
@@ -338,15 +365,20 @@ export function ResumePdfDocument({ data }: { data: ResumeDocument }) {
                       {item.subtitle ? (
                         <Text style={styles.entrySub}>{item.subtitle}</Text>
                       ) : null}
-                      {item.description ? (
-                        <Text style={styles.summaryText}>{item.description}</Text>
-                      ) : null}
-                      {item.bullets.map((bullet, bIdx) => (
-                        <View key={bIdx} style={styles.bulletRow}>
-                          <Text style={styles.bulletDot}>•</Text>
-                          <Text style={styles.bulletText}>{bullet}</Text>
-                        </View>
-                      ))}
+                      {item.description?.trim()
+                        ? renderRichBlocks(item.description)
+                        : null}
+                      {item.bullets
+                        .map((b) => stripBulletPrefix(b))
+                        .filter(Boolean)
+                        .map((bullet, bIdx) => (
+                          <View key={bIdx} style={styles.bulletRow}>
+                            <Text style={styles.bulletDot}>•</Text>
+                            <Text style={styles.bulletText}>
+                              <PdfRichInline text={bullet} fonts={fonts} />
+                            </Text>
+                          </View>
+                        ))}
                     </View>
                   );
                 })}

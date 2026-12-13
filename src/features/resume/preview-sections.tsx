@@ -1,16 +1,16 @@
 import {
-  Briefcase,
-  Code2,
-  FileText,
-  GraduationCap,
-  Languages,
-  PlusCircle,
-  Wrench,
-} from "lucide-react";
-import {
   DEFAULT_SECTION_TITLES,
   type NormalizedResumeDocument,
 } from "./defaults";
+import {
+  HtmlRichBlocks,
+  HtmlRichInline,
+  stripBulletPrefix,
+} from "./rich-text";
+import {
+  HtmlSectionIcon,
+  resolveSectionIconId,
+} from "./section-icons";
 
 type PreviewMetrics = {
   accent: string;
@@ -93,16 +93,17 @@ function EntryHeader({
 }
 
 function BulletList({ bullets, basePx }: { bullets: string[]; basePx: number }) {
-  if (bullets.length === 0) return null;
+  const visible = bullets.map((b) => stripBulletPrefix(b)).filter(Boolean);
+  if (visible.length === 0) return null;
   return (
     <ul className="m-0 list-disc pl-[18px]">
-      {bullets.map((bullet, idx) => (
+      {visible.map((bullet, idx) => (
         <li
           key={idx}
           className="mb-[2.5px] text-[#1f1f1f]"
           style={{ fontSize: `${basePx * 0.95}px` }}
         >
-          {bullet}
+          <HtmlRichInline text={bullet} />
         </li>
       ))}
     </ul>
@@ -121,6 +122,11 @@ export function ResumePreviewSections({
   const hidden = new Set(settings.hiddenSections);
   const showIcons = settings.showSectionIcons;
 
+  const iconFor = (sectionKey: string) => {
+    const id = resolveSectionIconId(sectionKey, settings.sectionIcons);
+    return <HtmlSectionIcon id={id} color={accent} size={iconSize} />;
+  };
+
   return (
     <>
       {settings.sectionOrder.map((key) => {
@@ -131,16 +137,11 @@ export function ResumePreviewSections({
             <section key={key} style={{ marginBottom: `${gapPx}px` }}>
               <SectionHeading
                 title={settings.sectionTitles.summary ?? DEFAULT_SECTION_TITLES.summary}
-                icon={<FileText size={iconSize} color={accent} />}
+                icon={iconFor(key)}
                 showIcon={showIcons}
                 basePx={basePx}
               />
-              <p
-                className="m-0 text-[#1f1f1f]"
-                style={{ fontSize: `${basePx * 0.96}px` }}
-              >
-                {basics.summary.trim()}
-              </p>
+              <HtmlRichBlocks text={basics.summary} basePx={basePx} fontScale={0.96} />
             </section>
           );
         }
@@ -152,7 +153,7 @@ export function ResumePreviewSections({
                 title={
                   settings.sectionTitles.languages ?? DEFAULT_SECTION_TITLES.languages
                 }
-                icon={<Languages size={iconSize} color={accent} />}
+                icon={iconFor(key)}
                 showIcon={showIcons}
                 basePx={basePx}
               />
@@ -182,7 +183,7 @@ export function ResumePreviewSections({
             <section key={key} style={{ marginBottom: `${gapPx}px` }}>
               <SectionHeading
                 title={settings.sectionTitles.skills ?? DEFAULT_SECTION_TITLES.skills}
-                icon={<Wrench size={iconSize} color={accent} />}
+                icon={iconFor(key)}
                 showIcon={showIcons}
                 basePx={basePx}
               />
@@ -220,7 +221,7 @@ export function ResumePreviewSections({
                 title={
                   settings.sectionTitles.education ?? DEFAULT_SECTION_TITLES.education
                 }
-                icon={<GraduationCap size={iconSize} color={accent} />}
+                icon={iconFor(key)}
                 showIcon={showIcons}
                 basePx={basePx}
               />
@@ -238,13 +239,8 @@ export function ResumePreviewSections({
                     >
                       {[ed.degree, ed.location].filter(Boolean).join(" · ")}
                     </div>
-                    {ed.details && (
-                      <div
-                        className="text-[#1f1f1f]"
-                        style={{ fontSize: `${basePx * 0.96}px` }}
-                      >
-                        {ed.details}
-                      </div>
+                    {ed.details.trim() && (
+                      <HtmlRichBlocks text={ed.details} basePx={basePx} fontScale={0.96} />
                     )}
                   </div>
                 ))}
@@ -261,7 +257,7 @@ export function ResumePreviewSections({
                   settings.sectionTitles.experience ??
                   DEFAULT_SECTION_TITLES.experience
                 }
-                icon={<Briefcase size={iconSize} color={accent} />}
+                icon={iconFor(key)}
                 showIcon={showIcons}
                 basePx={basePx}
               />
@@ -294,7 +290,7 @@ export function ResumePreviewSections({
                 title={
                   settings.sectionTitles.projects ?? DEFAULT_SECTION_TITLES.projects
                 }
-                icon={<Code2 size={iconSize} color={accent} />}
+                icon={iconFor(key)}
                 showIcon={showIcons}
                 basePx={basePx}
               />
@@ -332,7 +328,7 @@ export function ResumePreviewSections({
             <section key={key} style={{ marginBottom: `${gapPx}px` }}>
               <SectionHeading
                 title={settings.sectionTitles[key] ?? section.title}
-                icon={<PlusCircle size={iconSize} color={accent} />}
+                icon={iconFor(key)}
                 showIcon={showIcons}
                 basePx={basePx}
               />
@@ -353,12 +349,13 @@ export function ResumePreviewSections({
                         {item.subtitle}
                       </div>
                     )}
-                    {item.description && (
-                      <div
-                        className="mt-0.5 text-[#1f1f1f]"
-                        style={{ fontSize: `${basePx * 0.95}px` }}
-                      >
-                        {item.description}
+                    {item.description?.trim() && (
+                      <div className="mt-0.5">
+                        <HtmlRichBlocks
+                          text={item.description}
+                          basePx={basePx}
+                          fontScale={0.95}
+                        />
                       </div>
                     )}
                     <div className="mt-0.5">

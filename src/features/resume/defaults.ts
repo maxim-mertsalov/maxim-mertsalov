@@ -25,6 +25,15 @@ export const DEFAULT_SECTION_TITLES: Record<BuiltInSectionKey, string> = {
   projects: "Projects",
 };
 
+export const DEFAULT_SECTION_ICONS: Record<BuiltInSectionKey, string> = {
+  summary: "summary",
+  languages: "languages",
+  skills: "skills",
+  education: "education",
+  experience: "experience",
+  projects: "projects",
+};
+
 export type NormalizedResumeSettings = Required<ResumeSettings>;
 
 export type NormalizedResumeDocument = Omit<
@@ -50,6 +59,7 @@ export const DEFAULT_RESUME_SETTINGS: NormalizedResumeSettings = {
   sectionOrder: [...DEFAULT_SECTION_ORDER],
   hiddenSections: [],
   sectionTitles: { ...DEFAULT_SECTION_TITLES },
+  sectionIcons: { ...DEFAULT_SECTION_ICONS },
 };
 
 export const DEFAULT_RESUME_DOCUMENT: NormalizedResumeDocument = {
@@ -258,6 +268,10 @@ export function normalizeResumeDocument(
         ...DEFAULT_SECTION_TITLES,
         ...(raw.settings?.sectionTitles ?? {}),
       },
+      sectionIcons: {
+        ...DEFAULT_SECTION_ICONS,
+        ...(raw.settings?.sectionIcons ?? {}),
+      },
     },
   };
 }
@@ -270,8 +284,11 @@ export const resumeDocumentSchema = z.object({
     phone: z.string().max(80),
     location: z.string().max(120),
     website: z.string().max(240),
+    websiteLabel: z.string().max(120).optional(),
     github: z.string().max(240),
+    githubLabel: z.string().max(120).optional(),
     linkedin: z.string().max(240),
+    linkedinLabel: z.string().max(120).optional(),
     avatarUrl: z.string().max(500).optional(),
     summary: z.string().max(2500),
   }),
@@ -339,7 +356,7 @@ export const resumeDocumentSchema = z.object({
     )
     .optional(),
   settings: z.object({
-    accentColor: z.string().regex(/^#[0-9a-fA-F]{6}$/).default("#9f3a2f"),
+    accentColor: z.string().regex(/^#[0-9a-fA-F]{6}$/).default("#a0442a"),
     showAvatar: z.boolean().default(true),
     avatarShape: z.enum(["rounded", "circle", "square"]).optional(),
     showSectionIcons: z.boolean().optional(),
@@ -353,6 +370,7 @@ export const resumeDocumentSchema = z.object({
     sectionOrder: z.array(z.string().max(100)).optional(),
     hiddenSections: z.array(z.string().max(100)).optional(),
     sectionTitles: z.record(z.string(), z.string().max(100)).optional(),
+    sectionIcons: z.record(z.string(), z.string().max(40)).optional(),
   }),
 });
 

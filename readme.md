@@ -6,10 +6,10 @@
 </p>
 
 <div align="left">
-  <a href="https://maxim-mertsalov.vercel.app" target="_blank">
+  <a href="https://maxmei.dev" target="_blank">
     <img src="https://img.shields.io/static/v1?message=Portfolio&logo=vercel&label=&color=f78166&logoColor=010409&labelColor=&style=for-the-badge" height="32" alt="Portfolio" />
   </a>
-  <a href="https://maxim-mertsalov.vercel.app/resume.pdf" target="_blank">
+  <a href="https://maxmei.dev/resume.pdf" target="_blank">
     <img src="https://img.shields.io/static/v1?message=Resume%20PDF&logo=readthedocs&label=&color=2f81f7&logoColor=white&labelColor=&style=for-the-badge" height="32" alt="Resume PDF" />
   </a>
   <a href="https://www.linkedin.com/in/maksym-mertsalov/" target="_blank">
@@ -18,7 +18,7 @@
   <a href="https://t.me/maxmertsalov" target="_blank">
     <img src="https://img.shields.io/static/v1?message=Telegram&logo=telegram&label=&color=2CA5E0&logoColor=white&labelColor=&style=for-the-badge" height="32" alt="Telegram" />
   </a>
-  <a href="mailto:maksym.mertsalov@gmail.com" target="_blank">
+  <a href="mailto:hi@maxmei.dev" target="_blank">
     <img src="https://img.shields.io/static/v1?message=Email&logo=gmail&label=&color=D14836&logoColor=white&labelColor=&style=for-the-badge" height="32" alt="Email" />
   </a>
 </div>

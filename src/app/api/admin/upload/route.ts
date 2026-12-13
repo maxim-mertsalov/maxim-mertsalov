@@ -45,10 +45,12 @@ export async function POST(request: NextRequest) {
     );
   }
 
+  const rawFolder = formData.get("folder");
+  const folder = rawFolder === "resume" ? "resume" : "projects";
   const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
-  const blob = await put(`projects/${Date.now()}-${safeName}`, file, {
+  const blob = await put(`${folder}/${Date.now()}-${safeName}`, file, {
     access: "public",
   });
 
-  return NextResponse.json({ url: blob.url });
+  return NextResponse.json({ url: blob.url, pathname: blob.pathname });
 }

@@ -110,6 +110,7 @@ export type ResumeSettings = {
   sectionOrder?: string[];
   hiddenSections?: string[];
   sectionTitles?: Record<string, string>;
+  sectionIcons?: Record<string, string>;
 };
 
 export type ResumeDocument = {
@@ -120,8 +121,11 @@ export type ResumeDocument = {
     phone: string;
     location: string;
     website: string;
+    websiteLabel?: string;
     github: string;
+    githubLabel?: string;
     linkedin: string;
+    linkedinLabel?: string;
     avatarUrl?: string;
     summary: string;
   };

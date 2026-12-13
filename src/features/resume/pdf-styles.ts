@@ -2,14 +2,36 @@ import { StyleSheet } from "@react-pdf/renderer";
 import type { ResumeFontFamily } from "@/db/schema";
 import type { NormalizedResumeSettings } from "./defaults";
 
-export function resolvePdfFonts(family: ResumeFontFamily) {
+export interface PdfFontSet {
+  regular: string;
+  bold: string;
+  italic: string;
+  boldItalic: string;
+}
+
+export function resolvePdfFonts(family: ResumeFontFamily): PdfFontSet {
   switch (family) {
     case "serif":
-      return { regular: "Times-Roman", bold: "Times-Bold" };
+      return {
+        regular: "Times-Roman",
+        bold: "Times-Bold",
+        italic: "Times-Italic",
+        boldItalic: "Times-BoldItalic",
+      };
     case "mono":
-      return { regular: "Courier", bold: "Courier-Bold" };
+      return {
+        regular: "Courier",
+        bold: "Courier-Bold",
+        italic: "Courier-Oblique",
+        boldItalic: "Courier-BoldOblique",
+      };
     default:
-      return { regular: "Helvetica", bold: "Helvetica-Bold" };
+      return {
+        regular: "Helvetica",
+        bold: "Helvetica-Bold",
+        italic: "Helvetica-Oblique",
+        boldItalic: "Helvetica-BoldOblique",
+      };
   }
 }
 
