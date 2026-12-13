@@ -120,8 +120,11 @@ export type ResumeDocument = {
     phone: string;
     location: string;
     website: string;
+    websiteLabel?: string;
     github: string;
+    githubLabel?: string;
     linkedin: string;
+    linkedinLabel?: string;
     avatarUrl?: string;
     summary: string;
   };

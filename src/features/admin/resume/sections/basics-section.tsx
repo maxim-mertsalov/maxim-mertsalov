@@ -8,6 +8,7 @@ import { INPUT_CLS, SectionCard } from "../editor-primitives";
 const BASIC_FIELDS: {
   key: keyof NormalizedResumeDocument["basics"];
   label: string;
+  placeholder?: string;
   wide?: boolean;
 }[] = [
   { key: "name", label: "Name" },
@@ -15,9 +16,12 @@ const BASIC_FIELDS: {
   { key: "headline", label: "Headline", wide: true },
   { key: "email", label: "Email" },
   { key: "phone", label: "Phone" },
-  { key: "website", label: "Website" },
-  { key: "github", label: "GitHub" },
-  { key: "linkedin", label: "LinkedIn", wide: true },
+  { key: "website", label: "Website URL", placeholder: "https://maxmei.dev" },
+  { key: "websiteLabel", label: "Website label", placeholder: "auto (maxmei.dev)" },
+  { key: "github", label: "GitHub URL" },
+  { key: "githubLabel", label: "GitHub label", placeholder: "auto (github.com/...)" },
+  { key: "linkedin", label: "LinkedIn URL" },
+  { key: "linkedinLabel", label: "LinkedIn label", placeholder: "auto (linkedin.com/...)" },
 ];
 
 export function BasicsSection({
@@ -69,6 +73,7 @@ export function BasicsSection({
             </label>
             <input
               value={doc.basics[field.key] ?? ""}
+              placeholder={field.placeholder}
               onChange={(e) => updateBasics(field.key, e.target.value)}
               className={INPUT_CLS}
             />

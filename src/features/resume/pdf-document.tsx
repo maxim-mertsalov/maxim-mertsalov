@@ -96,7 +96,7 @@ export function ResumePdfDocument({ data }: { data: ResumeDocument }) {
                 <View style={styles.contactItem}>
                   <PdfIcon name="globe" color={accent} size={baseSize * 0.95} />
                   <Link src={safePdfHref(basics.website)} style={styles.link}>
-                    Website / Portfolio
+                    {basics.websiteLabel?.trim() || cleanDisplayUrl(basics.website)}
                   </Link>
                 </View>
               ) : null}
@@ -105,7 +105,7 @@ export function ResumePdfDocument({ data }: { data: ResumeDocument }) {
                 <View style={styles.contactItem}>
                   <PdfIcon name="github" color={accent} size={baseSize * 0.95} />
                   <Link src={safePdfHref(basics.github)} style={styles.link}>
-                    {cleanDisplayUrl(basics.github)}
+                    {basics.githubLabel?.trim() || cleanDisplayUrl(basics.github)}
                   </Link>
                 </View>
               ) : null}
@@ -118,7 +118,7 @@ export function ResumePdfDocument({ data }: { data: ResumeDocument }) {
                     size={baseSize * 0.95}
                   />
                   <Link src={safePdfHref(basics.linkedin)} style={styles.link}>
-                    {cleanDisplayUrl(basics.linkedin)}
+                    {basics.linkedinLabel?.trim() || cleanDisplayUrl(basics.linkedin)}
                   </Link>
                 </View>
               ) : null}
@@ -241,12 +241,15 @@ export function ResumePdfDocument({ data }: { data: ResumeDocument }) {
                     <Text style={styles.entrySub}>
                       {[exp.role, exp.location].filter(Boolean).join(" · ")}
                     </Text>
-                    {exp.bullets.map((bullet, bIdx) => (
-                      <View key={bIdx} style={styles.bulletRow}>
-                        <Text style={styles.bulletDot}>•</Text>
-                        <Text style={styles.bulletText}>{bullet}</Text>
-                      </View>
-                    ))}
+                    {exp.bullets
+                      .map((b) => b.trim())
+                      .filter(Boolean)
+                      .map((bullet, bIdx) => (
+                        <View key={bIdx} style={styles.bulletRow}>
+                          <Text style={styles.bulletDot}>•</Text>
+                          <Text style={styles.bulletText}>{bullet}</Text>
+                        </View>
+                      ))}
                   </View>
                 ))}
               </View>
@@ -288,12 +291,15 @@ export function ResumePdfDocument({ data }: { data: ResumeDocument }) {
                           {proj.stack.join(", ")}
                         </Text>
                       ) : null}
-                      {proj.bullets.map((bullet, bIdx) => (
-                        <View key={bIdx} style={styles.bulletRow}>
-                          <Text style={styles.bulletDot}>•</Text>
-                          <Text style={styles.bulletText}>{bullet}</Text>
-                        </View>
-                      ))}
+                      {proj.bullets
+                        .map((b) => b.trim())
+                        .filter(Boolean)
+                        .map((bullet, bIdx) => (
+                          <View key={bIdx} style={styles.bulletRow}>
+                            <Text style={styles.bulletDot}>•</Text>
+                            <Text style={styles.bulletText}>{bullet}</Text>
+                          </View>
+                        ))}
                     </View>
                   );
                 })}
@@ -341,12 +347,15 @@ export function ResumePdfDocument({ data }: { data: ResumeDocument }) {
                       {item.description ? (
                         <Text style={styles.summaryText}>{item.description}</Text>
                       ) : null}
-                      {item.bullets.map((bullet, bIdx) => (
-                        <View key={bIdx} style={styles.bulletRow}>
-                          <Text style={styles.bulletDot}>•</Text>
-                          <Text style={styles.bulletText}>{bullet}</Text>
-                        </View>
-                      ))}
+                      {item.bullets
+                        .map((b) => b.trim())
+                        .filter(Boolean)
+                        .map((bullet, bIdx) => (
+                          <View key={bIdx} style={styles.bulletRow}>
+                            <Text style={styles.bulletDot}>•</Text>
+                            <Text style={styles.bulletText}>{bullet}</Text>
+                          </View>
+                        ))}
                     </View>
                   );
                 })}

@@ -93,10 +93,11 @@ function EntryHeader({
 }
 
 function BulletList({ bullets, basePx }: { bullets: string[]; basePx: number }) {
-  if (bullets.length === 0) return null;
+  const visible = bullets.map((b) => b.trim()).filter(Boolean);
+  if (visible.length === 0) return null;
   return (
     <ul className="m-0 list-disc pl-[18px]">
-      {bullets.map((bullet, idx) => (
+      {visible.map((bullet, idx) => (
         <li
           key={idx}
           className="mb-[2.5px] text-[#1f1f1f]"

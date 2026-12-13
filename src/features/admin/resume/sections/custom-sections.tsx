@@ -193,12 +193,12 @@ export function CustomSectionsEditor({
                   />
                 </div>
                 <textarea
-                  rows={2}
+                  rows={3}
                   placeholder="Bullets (one per line)"
                   value={item.bullets.join("\n")}
                   onChange={(e) =>
                     updateItem(sIdx, iIdx, {
-                      bullets: e.target.value.split("\n").filter(Boolean),
+                      bullets: e.target.value.split("\n"),
                     })
                   }
                   className={INPUT_CLS}
