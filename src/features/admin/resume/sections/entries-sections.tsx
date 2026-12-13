@@ -1,5 +1,6 @@
 "use client";
 
+import { CommaListInput } from "@/components/admin/comma-list-input";
 import type { NormalizedResumeDocument } from "@/features/resume/defaults";
 import {
   AddButton,
@@ -98,10 +99,10 @@ export function EducationSection({ doc, onChange }: SectionProps) {
             />
           </div>
           <MarkdownTextarea
-            label="Coursework / details (supports - bullets)"
+            label="Description (use - for bullets)"
             rows={2}
             allowList
-            placeholder="Coursework / details"
+            placeholder="Coursework, achievements, or - bullet points"
             value={ed.details}
             onChange={(details) => update(idx, { details })}
           />
@@ -135,7 +136,8 @@ export function ExperienceSection({ doc, onChange }: SectionProps) {
                   role: "",
                   location: "",
                   period: "",
-                  bullets: [""],
+                  description: "",
+                  bullets: [],
                 },
               ],
             })
@@ -193,10 +195,14 @@ export function ExperienceSection({ doc, onChange }: SectionProps) {
             />
           </div>
           <MarkdownTextarea
-            label="Bullets (one per line · **bold**, *italic*, ~~strike~~)"
+            label="Description (use - for bullets)"
             rows={4}
-            value={exp.bullets.join("\n")}
-            onChange={(val) => update(idx, { bullets: val.split("\n") })}
+            allowList
+            placeholder="Describe impact or start lines with - for bullets"
+            value={exp.description}
+            onChange={(description) =>
+              update(idx, { description, bullets: [] })
+            }
           />
         </div>
       ))}
@@ -228,7 +234,8 @@ export function ProjectsSection({ doc, onChange }: SectionProps) {
                   period: "",
                   stack: [],
                   url: "",
-                  bullets: [""],
+                  description: "",
+                  bullets: [],
                 },
               ],
             })
@@ -278,25 +285,22 @@ export function ProjectsSection({ doc, onChange }: SectionProps) {
               onChange={(e) => update(idx, { url: e.target.value })}
               className={INPUT_CLS}
             />
-            <input
+            <CommaListInput
               placeholder="Tech stack (comma-separated)"
-              value={proj.stack.join(", ")}
-              onChange={(e) =>
-                update(idx, {
-                  stack: e.target.value
-                    .split(",")
-                    .map((s) => s.trim())
-                    .filter(Boolean),
-                })
-              }
+              value={proj.stack}
+              onChange={(stack) => update(idx, { stack })}
               className={INPUT_CLS}
             />
           </div>
           <MarkdownTextarea
-            label="Bullets (one per line · **bold**, *italic*, ~~strike~~)"
+            label="Description (use - for bullets)"
             rows={3}
-            value={proj.bullets.join("\n")}
-            onChange={(val) => update(idx, { bullets: val.split("\n") })}
+            allowList
+            placeholder="Describe project or start lines with - for bullets"
+            value={proj.description}
+            onChange={(description) =>
+              update(idx, { description, bullets: [] })
+            }
           />
         </div>
       ))}

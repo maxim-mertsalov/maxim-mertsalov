@@ -1,8 +1,10 @@
 "use client";
 
 import { Trash2 } from "lucide-react";
-import type { ResumeCustomItem } from "@/db/schema";
-import type { NormalizedResumeDocument } from "@/features/resume/defaults";
+import type {
+  NormalizedResumeCustomItem,
+  NormalizedResumeDocument,
+} from "@/features/resume/defaults";
 import { AddButton, INPUT_CLS, SectionCard, makeId } from "../editor-primitives";
 import { MarkdownTextarea } from "../markdown-textarea";
 
@@ -70,7 +72,7 @@ export function CustomSectionsEditor({
   const updateItem = (
     sIdx: number,
     iIdx: number,
-    patch: Partial<ResumeCustomItem>
+    patch: Partial<NormalizedResumeCustomItem>
   ) => {
     const next = [...doc.customSections];
     const section = next[sIdx];
@@ -201,22 +203,13 @@ export function CustomSectionsEditor({
                   />
                 </div>
                 <MarkdownTextarea
-                  label="Description (optional, supports - bullets)"
-                  rows={2}
-                  allowList
-                  placeholder="Short description or formatted text"
-                  value={item.description ?? ""}
-                  onChange={(description) =>
-                    updateItem(sIdx, iIdx, { description })
-                  }
-                />
-                <MarkdownTextarea
-                  label="Bullets (one per line · **bold**, *italic*, ~~strike~~)"
+                  label="Description (use - for bullets)"
                   rows={3}
-                  placeholder="One bullet per line"
-                  value={item.bullets.join("\n")}
-                  onChange={(val) =>
-                    updateItem(sIdx, iIdx, { bullets: val.split("\n") })
+                  allowList
+                  placeholder="Write plain text or start lines with - for bullets"
+                  value={item.description}
+                  onChange={(description) =>
+                    updateItem(sIdx, iIdx, { description, bullets: [] })
                   }
                 />
               </div>

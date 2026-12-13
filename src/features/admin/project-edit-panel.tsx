@@ -2,7 +2,9 @@
 
 import { ChangeEvent, useState } from "react";
 import { FileText, Images, Loader2, Save, Upload } from "lucide-react";
+import { CommaListInput } from "@/components/admin/comma-list-input";
 import { MediaPickerModal } from "@/components/admin/media-picker-modal";
+import { MarkdownTextarea } from "./resume/markdown-textarea";
 import type { AdminProjectItem } from "./projects-manager";
 
 const inputClass =
@@ -86,32 +88,18 @@ export function ProjectEditPanel({
         </label>
         <label className="text-fg-subtle space-y-1 text-[11px]">
           <span>Categories (comma separated)</span>
-          <input
+          <CommaListInput
             className={inputClass}
-            value={item.categories.join(", ")}
-            onChange={(e) =>
-              onChange({
-                categories: e.target.value
-                  .split(",")
-                  .map((s) => s.trim())
-                  .filter(Boolean),
-              })
-            }
+            value={item.categories}
+            onChange={(categories) => onChange({ categories })}
           />
         </label>
         <label className="text-fg-subtle space-y-1 text-[11px] sm:col-span-2">
           <span>Tech Stack (comma separated)</span>
-          <input
+          <CommaListInput
             className={inputClass}
-            value={item.stack.join(", ")}
-            onChange={(e) =>
-              onChange({
-                stack: e.target.value
-                  .split(",")
-                  .map((s) => s.trim())
-                  .filter(Boolean),
-              })
-            }
+            value={item.stack}
+            onChange={(stack) => onChange({ stack })}
           />
         </label>
         <label className="text-fg-subtle space-y-1 text-[11px]">
@@ -209,19 +197,14 @@ export function ProjectEditPanel({
         />
       </div>
 
-      <label className="text-fg-subtle block space-y-1 text-[11px]">
-        <span>Resume Bullets (one per line, used in CV editor)</span>
-        <textarea
-          rows={3}
-          className={inputClass}
-          value={item.resumeBullets.join("\n")}
-          onChange={(e) =>
-            onChange({
-              resumeBullets: e.target.value.split("\n"),
-            })
-          }
-        />
-      </label>
+      <MarkdownTextarea
+        label="Resume Description (used in CV editor · use - for bullets)"
+        rows={3}
+        allowList
+        placeholder="Describe project for resume or start lines with - for bullets"
+        value={item.resumeBullets.join("\n")}
+        onChange={(val) => onChange({ resumeBullets: val.split("\n") })}
+      />
 
       <button
         type="button"

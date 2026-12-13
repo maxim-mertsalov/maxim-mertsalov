@@ -13,7 +13,7 @@ import {
   normalizeResumeDocument,
 } from "./defaults";
 import { PdfIcon } from "./pdf-icons";
-import { PdfRichBlocks, PdfRichInline } from "./pdf-rich-text";
+import { PdfRichBlocks } from "./pdf-rich-text";
 import {
   cleanDisplayUrl,
   createPdfStyles,
@@ -21,7 +21,6 @@ import {
   resolvePdfFonts,
   safePdfHref,
 } from "./pdf-styles";
-import { stripBulletPrefix } from "./rich-text";
 import { resolveSectionIconId } from "./section-icons";
 
 Font.registerHyphenationCallback((word) => [word]);
@@ -258,17 +257,9 @@ export function ResumePdfDocument({ data }: { data: ResumeDocument }) {
                     <Text style={styles.entrySub}>
                       {[exp.role, exp.location].filter(Boolean).join(" · ")}
                     </Text>
-                    {exp.bullets
-                      .map((b) => stripBulletPrefix(b))
-                      .filter(Boolean)
-                      .map((bullet, bIdx) => (
-                        <View key={bIdx} style={styles.bulletRow}>
-                          <Text style={styles.bulletDot}>•</Text>
-                          <Text style={styles.bulletText}>
-                            <PdfRichInline text={bullet} fonts={fonts} />
-                          </Text>
-                        </View>
-                      ))}
+                    {exp.description.trim()
+                      ? renderRichBlocks(exp.description)
+                      : null}
                   </View>
                 ))}
               </View>
@@ -310,17 +301,9 @@ export function ResumePdfDocument({ data }: { data: ResumeDocument }) {
                           {proj.stack.join(", ")}
                         </Text>
                       ) : null}
-                      {proj.bullets
-                        .map((b) => stripBulletPrefix(b))
-                        .filter(Boolean)
-                        .map((bullet, bIdx) => (
-                          <View key={bIdx} style={styles.bulletRow}>
-                            <Text style={styles.bulletDot}>•</Text>
-                            <Text style={styles.bulletText}>
-                              <PdfRichInline text={bullet} fonts={fonts} />
-                            </Text>
-                          </View>
-                        ))}
+                      {proj.description.trim()
+                        ? renderRichBlocks(proj.description)
+                        : null}
                     </View>
                   );
                 })}
@@ -365,20 +348,9 @@ export function ResumePdfDocument({ data }: { data: ResumeDocument }) {
                       {item.subtitle ? (
                         <Text style={styles.entrySub}>{item.subtitle}</Text>
                       ) : null}
-                      {item.description?.trim()
+                      {item.description.trim()
                         ? renderRichBlocks(item.description)
                         : null}
-                      {item.bullets
-                        .map((b) => stripBulletPrefix(b))
-                        .filter(Boolean)
-                        .map((bullet, bIdx) => (
-                          <View key={bIdx} style={styles.bulletRow}>
-                            <Text style={styles.bulletDot}>•</Text>
-                            <Text style={styles.bulletText}>
-                              <PdfRichInline text={bullet} fonts={fonts} />
-                            </Text>
-                          </View>
-                        ))}
                     </View>
                   );
                 })}

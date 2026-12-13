@@ -1,6 +1,7 @@
 "use client";
 
 import { Trash2 } from "lucide-react";
+import { CommaListInput } from "@/components/admin/comma-list-input";
 import type { NormalizedResumeDocument } from "@/features/resume/defaults";
 import {
   AddButton,
@@ -130,18 +131,12 @@ export function SkillsSection({
               }
             />
           </div>
-          <input
-            value={group.items.join(", ")}
+          <CommaListInput
+            value={group.items}
             placeholder="Comma-separated skills: Rust, Tokio, PostgreSQL"
-            onChange={(e) => {
+            onChange={(items) => {
               const next = [...doc.skills];
-              next[idx] = {
-                ...group,
-                items: e.target.value
-                  .split(",")
-                  .map((s) => s.trim())
-                  .filter(Boolean),
-              };
+              next[idx] = { ...group, items };
               onChange({ ...doc, skills: next });
             }}
             className={INPUT_CLS}

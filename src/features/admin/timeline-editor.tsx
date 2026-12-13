@@ -11,6 +11,7 @@ import {
   Save,
   Trash2,
 } from "lucide-react";
+import { CommaListInput } from "@/components/admin/comma-list-input";
 import {
   AdminStatusToast,
   type ToastState,
@@ -82,7 +83,7 @@ export function TimelineEditor({
           title: entry.title,
           org: entry.org,
           summary: entry.summary,
-          highlights: entry.highlights,
+          highlights: entry.highlights.map((s) => s.trim()).filter(Boolean),
           stack: entry.stack,
           visible: entry.visible,
           sortOrder: entry.sortOrder,
@@ -428,17 +429,10 @@ export function TimelineEditor({
                       }
                       placeholder="Ref badge"
                     />
-                    <input
+                    <CommaListInput
                       className={inputClass}
-                      value={entry.stack.join(", ")}
-                      onChange={(e) =>
-                        patchLocal(entry.id, {
-                          stack: e.target.value
-                            .split(",")
-                            .map((s) => s.trim())
-                            .filter(Boolean),
-                        })
-                      }
+                      value={entry.stack}
+                      onChange={(stack) => patchLocal(entry.id, { stack })}
                       placeholder="Stack (comma separated)"
                     />
                   </div>
@@ -456,13 +450,10 @@ export function TimelineEditor({
                     value={entry.highlights.join("\n")}
                     onChange={(e) =>
                       patchLocal(entry.id, {
-                        highlights: e.target.value
-                          .split("\n")
-                          .map((s) => s.trim())
-                          .filter(Boolean),
+                        highlights: e.target.value.split("\n"),
                       })
                     }
-                    placeholder="Highlights (one per line)"
+                    placeholder="Details / highlights (one per line)"
                   />
 
                   <button
