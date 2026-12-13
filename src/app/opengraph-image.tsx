@@ -159,7 +159,7 @@ export default function OpenGraphImage() {
               </div>
 
               <div style={{ fontSize: "18px", color: "#6e7681" }}>
-                maxim-mertsalov.vercel.app
+                maxmei.dev
               </div>
             </div>
           </div>

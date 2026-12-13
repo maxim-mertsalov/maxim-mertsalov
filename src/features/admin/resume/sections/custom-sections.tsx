@@ -4,6 +4,7 @@ import { Trash2 } from "lucide-react";
 import type { ResumeCustomItem } from "@/db/schema";
 import type { NormalizedResumeDocument } from "@/features/resume/defaults";
 import { AddButton, INPUT_CLS, SectionCard, makeId } from "../editor-primitives";
+import { MarkdownTextarea } from "../markdown-textarea";
 
 export function CustomSectionsEditor({
   doc,
@@ -48,6 +49,11 @@ export function CustomSectionsEditor({
 
   const removeSection = (id: string) => {
     const key = `custom:${id}`;
+    const restTitles = { ...doc.settings.sectionTitles };
+    delete restTitles[key];
+    const restIcons = { ...doc.settings.sectionIcons };
+    delete restIcons[key];
+
     onChange({
       ...doc,
       customSections: doc.customSections.filter((s) => s.id !== id),
@@ -55,6 +61,8 @@ export function CustomSectionsEditor({
         ...doc.settings,
         sectionOrder: doc.settings.sectionOrder.filter((k) => k !== key),
         hiddenSections: doc.settings.hiddenSections.filter((k) => k !== key),
+        sectionTitles: restTitles,
+        sectionIcons: restIcons,
       },
     });
   };
@@ -192,16 +200,24 @@ export function CustomSectionsEditor({
                     className={INPUT_CLS}
                   />
                 </div>
-                <textarea
+                <MarkdownTextarea
+                  label="Description (optional, supports - bullets)"
                   rows={2}
-                  placeholder="Bullets (one per line)"
-                  value={item.bullets.join("\n")}
-                  onChange={(e) =>
-                    updateItem(sIdx, iIdx, {
-                      bullets: e.target.value.split("\n").filter(Boolean),
-                    })
+                  allowList
+                  placeholder="Short description or formatted text"
+                  value={item.description ?? ""}
+                  onChange={(description) =>
+                    updateItem(sIdx, iIdx, { description })
                   }
-                  className={INPUT_CLS}
+                />
+                <MarkdownTextarea
+                  label="Bullets (one per line · **bold**, *italic*, ~~strike~~)"
+                  rows={3}
+                  placeholder="One bullet per line"
+                  value={item.bullets.join("\n")}
+                  onChange={(val) =>
+                    updateItem(sIdx, iIdx, { bullets: val.split("\n") })
+                  }
                 />
               </div>
             ))}

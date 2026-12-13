@@ -1,7 +1,8 @@
 "use client";
 
 import { ChangeEvent, useState } from "react";
-import { Save, Upload } from "lucide-react";
+import { Images, Save, Upload } from "lucide-react";
+import { MediaPickerModal } from "@/components/admin/media-picker-modal";
 
 export type NewProjectPayload = {
   slug: string;
@@ -29,6 +30,7 @@ export function ProjectCreateForm({
   onUploadFile: (file: File) => Promise<string | null>;
   onCreate: (payload: NewProjectPayload) => Promise<boolean>;
 }) {
+  const [mediaOpen, setMediaOpen] = useState(false);
   const [draft, setDraft] = useState({
     title: "",
     slug: "",
@@ -157,7 +159,18 @@ export function ProjectCreateForm({
             value={draft.previewImage}
             onChange={(e) => setDraft({ ...draft, previewImage: e.target.value })}
           />
-          <label className="border-border bg-surface text-fg-muted hover:text-fg flex shrink-0 cursor-pointer items-center justify-center rounded-md border px-2.5 text-xs">
+          <button
+            type="button"
+            onClick={() => setMediaOpen(true)}
+            className="border-border bg-surface text-fg-muted hover:text-fg flex shrink-0 cursor-pointer items-center justify-center rounded-md border px-2.5 text-xs"
+            title="Choose from uploaded media"
+          >
+            <Images className="h-3.5 w-3.5" />
+          </button>
+          <label
+            className="border-border bg-surface text-fg-muted hover:text-fg flex shrink-0 cursor-pointer items-center justify-center rounded-md border px-2.5 text-xs"
+            title="Upload cover to Vercel Blob"
+          >
             <Upload className="h-3.5 w-3.5" />
             <input
               type="file"
@@ -167,6 +180,21 @@ export function ProjectCreateForm({
               onChange={handleFile}
             />
           </label>
+          {mediaOpen && (
+            <MediaPickerModal
+              folder="projects"
+              currentUrl={draft.previewImage || undefined}
+              onClose={() => setMediaOpen(false)}
+              onSelect={(url) =>
+                setDraft((prev) => ({ ...prev, previewImage: url }))
+              }
+              onDeleted={(url) => {
+                if (draft.previewImage === url) {
+                  setDraft((prev) => ({ ...prev, previewImage: "" }));
+                }
+              }}
+            />
+          )}
         </div>
       </div>
 

@@ -1,7 +1,8 @@
 "use client";
 
-import { ChangeEvent } from "react";
-import { FileText, Loader2, Save, Upload } from "lucide-react";
+import { ChangeEvent, useState } from "react";
+import { FileText, Images, Loader2, Save, Upload } from "lucide-react";
+import { MediaPickerModal } from "@/components/admin/media-picker-modal";
 import type { AdminProjectItem } from "./projects-manager";
 
 const inputClass =
@@ -22,6 +23,8 @@ export function ProjectEditPanel({
   onUploadFile: (file: File) => Promise<string | null>;
   onSave: () => void;
 }) {
+  const [mediaOpen, setMediaOpen] = useState(false);
+
   const handleFile = async (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     e.target.value = "";
@@ -135,6 +138,14 @@ export function ProjectEditPanel({
               value={item.previewImage ?? ""}
               onChange={(e) => onChange({ previewImage: e.target.value || null })}
             />
+            <button
+              type="button"
+              onClick={() => setMediaOpen(true)}
+              className="border-border bg-surface text-fg-muted hover:text-fg flex shrink-0 cursor-pointer items-center justify-center rounded-md border px-2.5 text-xs"
+              title="Choose from uploaded media"
+            >
+              <Images className="h-3.5 w-3.5" />
+            </button>
             <label
               className="border-border bg-surface text-fg-muted hover:text-fg flex shrink-0 cursor-pointer items-center justify-center rounded-md border px-2.5 text-xs"
               title="Upload cover to Vercel Blob"
@@ -149,6 +160,19 @@ export function ProjectEditPanel({
               />
             </label>
           </div>
+          {mediaOpen && (
+            <MediaPickerModal
+              folder="projects"
+              currentUrl={item.previewImage ?? undefined}
+              onClose={() => setMediaOpen(false)}
+              onSelect={(url) => onChange({ previewImage: url })}
+              onDeleted={(url) => {
+                if (item.previewImage === url) {
+                  onChange({ previewImage: null });
+                }
+              }}
+            />
+          )}
         </div>
       </div>
 
@@ -193,10 +217,7 @@ export function ProjectEditPanel({
           value={item.resumeBullets.join("\n")}
           onChange={(e) =>
             onChange({
-              resumeBullets: e.target.value
-                .split("\n")
-                .map((s) => s.trim())
-                .filter(Boolean),
+              resumeBullets: e.target.value.split("\n"),
             })
           }
         />

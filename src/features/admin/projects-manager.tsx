@@ -194,7 +194,9 @@ export function ProjectsManager({
           repoUrl: item.repoUrl,
           liveUrl: item.liveUrl,
           previewImage: item.previewImage,
-          resumeBullets: item.resumeBullets,
+          resumeBullets: item.resumeBullets
+            .map((s) => s.trim())
+            .filter(Boolean),
           visible: item.visible,
           featured: item.featured,
           sortOrder: item.sortOrder,

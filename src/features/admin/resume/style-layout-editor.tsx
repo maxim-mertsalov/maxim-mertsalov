@@ -1,12 +1,18 @@
 "use client";
 
-import { ArrowDown, ArrowUp, Eye, EyeOff, RotateCcw } from "lucide-react";
+import { useState } from "react";
+import { ArrowDown, ArrowUp, Ban, Eye, EyeOff, RotateCcw } from "lucide-react";
 import type { ResumeAvatarShape, ResumeFontFamily } from "@/db/schema";
 import {
   DEFAULT_RESUME_SETTINGS,
   DEFAULT_SECTION_TITLES,
   type NormalizedResumeDocument,
 } from "@/features/resume/defaults";
+import {
+  HtmlSectionIcon,
+  SECTION_ICON_OPTIONS,
+  resolveSectionIconId,
+} from "@/features/resume/section-icons";
 import { cn } from "@/lib/utils";
 import { moveItem } from "./editor-primitives";
 
@@ -96,6 +102,7 @@ export function ResumeStyleLayoutEditor({
   doc: NormalizedResumeDocument;
   onChange: (next: NormalizedResumeDocument) => void;
 }) {
+  const [openIconKey, setOpenIconKey] = useState<string | null>(null);
   const { settings } = doc;
   const hiddenSet = new Set(settings.hiddenSections);
 
@@ -130,58 +137,123 @@ export function ResumeStyleLayoutEditor({
         <div className="mt-3 space-y-2">
           {settings.sectionOrder.map((key, idx) => {
             const isHidden = hiddenSet.has(key);
+            const iconId = resolveSectionIconId(key, settings.sectionIcons);
+            const pickerOpen = openIconKey === key;
+
             return (
               <div
                 key={key}
                 className={cn(
-                  "border-border/70 bg-surface/60 flex items-center gap-2 rounded-lg border px-2.5 py-2",
+                  "border-border/70 bg-surface/60 rounded-lg border px-2.5 py-2",
                   isHidden && "opacity-50"
                 )}
               >
-                <div className="flex shrink-0 items-center gap-0.5">
+                <div className="flex items-center gap-2">
+                  <div className="flex shrink-0 items-center gap-0.5">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        patch({ sectionOrder: moveItem(settings.sectionOrder, idx, -1) })
+                      }
+                      disabled={idx === 0}
+                      className="text-fg-subtle hover:text-fg cursor-pointer p-1 disabled:opacity-30"
+                    >
+                      <ArrowUp className="h-3.5 w-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        patch({ sectionOrder: moveItem(settings.sectionOrder, idx, 1) })
+                      }
+                      disabled={idx === settings.sectionOrder.length - 1}
+                      className="text-fg-subtle hover:text-fg cursor-pointer p-1 disabled:opacity-30"
+                    >
+                      <ArrowDown className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
+
                   <button
                     type="button"
-                    onClick={() =>
-                      patch({ sectionOrder: moveItem(settings.sectionOrder, idx, -1) })
-                    }
-                    disabled={idx === 0}
-                    className="text-fg-subtle hover:text-fg cursor-pointer p-1 disabled:opacity-30"
+                    onClick={() => setOpenIconKey(pickerOpen ? null : key)}
+                    title="Change section icon"
+                    className={cn(
+                      "border-border bg-bg flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded border transition-colors",
+                      pickerOpen ? "border-blue" : "hover:border-fg-subtle"
+                    )}
                   >
-                    <ArrowUp className="h-3.5 w-3.5" />
+                    {iconId === "none" ? (
+                      <Ban className="text-fg-subtle h-3.5 w-3.5" />
+                    ) : (
+                      <HtmlSectionIcon
+                        id={iconId}
+                        color={settings.accentColor}
+                        size={14}
+                      />
+                    )}
                   </button>
+
+                  <input
+                    value={settings.sectionTitles[key] ?? defaultLabelFor(key)}
+                    onChange={(e) =>
+                      patch({
+                        sectionTitles: { ...settings.sectionTitles, [key]: e.target.value },
+                      })
+                    }
+                    className="border-border bg-bg text-fg focus:border-blue min-w-0 flex-1 rounded border px-2 py-1 text-xs focus:outline-none"
+                  />
+
                   <button
                     type="button"
-                    onClick={() =>
-                      patch({ sectionOrder: moveItem(settings.sectionOrder, idx, 1) })
-                    }
-                    disabled={idx === settings.sectionOrder.length - 1}
-                    className="text-fg-subtle hover:text-fg cursor-pointer p-1 disabled:opacity-30"
+                    onClick={() => toggleSection(key)}
+                    className={cn(
+                      "cursor-pointer rounded p-1 transition-colors",
+                      isHidden ? "text-fg-subtle hover:text-fg" : "text-green hover:text-fg"
+                    )}
+                    title={isHidden ? "Show section" : "Hide section"}
                   >
-                    <ArrowDown className="h-3.5 w-3.5" />
+                    {isHidden ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
                   </button>
                 </div>
 
-                <input
-                  value={settings.sectionTitles[key] ?? defaultLabelFor(key)}
-                  onChange={(e) =>
-                    patch({
-                      sectionTitles: { ...settings.sectionTitles, [key]: e.target.value },
-                    })
-                  }
-                  className="border-border bg-bg text-fg focus:border-blue min-w-0 flex-1 rounded border px-2 py-1 text-xs focus:outline-none"
-                />
-
-                <button
-                  type="button"
-                  onClick={() => toggleSection(key)}
-                  className={cn(
-                    "cursor-pointer rounded p-1 transition-colors",
-                    isHidden ? "text-fg-subtle hover:text-fg" : "text-green hover:text-fg"
-                  )}
-                  title={isHidden ? "Show section" : "Hide section"}
-                >
-                  {isHidden ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
-                </button>
+                {pickerOpen && (
+                  <div className="border-border/60 mt-2 grid grid-cols-7 gap-1 border-t pt-2">
+                    {SECTION_ICON_OPTIONS.map((opt) => {
+                      const active = opt.id === iconId;
+                      return (
+                        <button
+                          key={opt.id}
+                          type="button"
+                          title={opt.label}
+                          onClick={() => {
+                            patch({
+                              sectionIcons: {
+                                ...settings.sectionIcons,
+                                [key]: opt.id,
+                              },
+                            });
+                            setOpenIconKey(null);
+                          }}
+                          className={cn(
+                            "flex h-7 cursor-pointer items-center justify-center rounded border transition-colors",
+                            active
+                              ? "border-accent bg-accent/15"
+                              : "border-border/70 bg-bg hover:border-fg-subtle"
+                          )}
+                        >
+                          {opt.id === "none" ? (
+                            <Ban className="text-fg-subtle h-3.5 w-3.5" />
+                          ) : (
+                            <HtmlSectionIcon
+                              id={opt.id}
+                              color={settings.accentColor}
+                              size={13}
+                            />
+                          )}
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
               </div>
             );
           })}
@@ -199,6 +271,7 @@ export function ResumeStyleLayoutEditor({
                 sectionOrder: settings.sectionOrder,
                 hiddenSections: settings.hiddenSections,
                 sectionTitles: settings.sectionTitles,
+                sectionIcons: settings.sectionIcons,
               })
             }
             className="text-fg-subtle hover:text-fg inline-flex cursor-pointer items-center gap-1 text-[11px]"

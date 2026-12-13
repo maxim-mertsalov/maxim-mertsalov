@@ -210,7 +210,9 @@ export function ResumePreview({
                     className="inline-flex items-center gap-[5px] text-[#1a1a1a] underline"
                   >
                     <Globe size={contactIconSize} color={accent} />
-                    <span>Website / Portfolio</span>
+                    <span>
+                      {basics.websiteLabel?.trim() || cleanDisplayUrl(basics.website)}
+                    </span>
                   </a>
                 )}
                 {basics.github && (
@@ -221,7 +223,9 @@ export function ResumePreview({
                     className="inline-flex items-center gap-[5px] text-[#1a1a1a] underline"
                   >
                     <BrandGlyph kind="github" color={accent} size={contactIconSize} />
-                    <span>{cleanDisplayUrl(basics.github)}</span>
+                    <span>
+                      {basics.githubLabel?.trim() || cleanDisplayUrl(basics.github)}
+                    </span>
                   </a>
                 )}
                 {basics.linkedin && (
@@ -232,7 +236,9 @@ export function ResumePreview({
                     className="inline-flex items-center gap-[5px] text-[#1a1a1a] underline"
                   >
                     <BrandGlyph kind="linkedin" color={accent} size={contactIconSize} />
-                    <span>{cleanDisplayUrl(basics.linkedin)}</span>
+                    <span>
+                      {basics.linkedinLabel?.trim() || cleanDisplayUrl(basics.linkedin)}
+                    </span>
                   </a>
                 )}
               </div>

@@ -9,6 +9,7 @@ import {
   makeId,
   moveItem,
 } from "../editor-primitives";
+import { MarkdownTextarea } from "../markdown-textarea";
 
 type SectionProps = {
   doc: NormalizedResumeDocument;
@@ -96,12 +97,13 @@ export function EducationSection({ doc, onChange }: SectionProps) {
               className={INPUT_CLS}
             />
           </div>
-          <textarea
+          <MarkdownTextarea
+            label="Coursework / details (supports - bullets)"
             rows={2}
+            allowList
             placeholder="Coursework / details"
             value={ed.details}
-            onChange={(e) => update(idx, { details: e.target.value })}
-            className={INPUT_CLS}
+            onChange={(details) => update(idx, { details })}
           />
         </div>
       ))}
@@ -190,17 +192,12 @@ export function ExperienceSection({ doc, onChange }: SectionProps) {
               className={INPUT_CLS}
             />
           </div>
-          <div>
-            <label className="text-fg-subtle mb-1 block text-[10px]">
-              Bullets (one per line)
-            </label>
-            <textarea
-              rows={4}
-              value={exp.bullets.join("\n")}
-              onChange={(e) => update(idx, { bullets: e.target.value.split("\n") })}
-              className={INPUT_CLS}
-            />
-          </div>
+          <MarkdownTextarea
+            label="Bullets (one per line · **bold**, *italic*, ~~strike~~)"
+            rows={4}
+            value={exp.bullets.join("\n")}
+            onChange={(val) => update(idx, { bullets: val.split("\n") })}
+          />
         </div>
       ))}
     </SectionCard>
@@ -295,17 +292,12 @@ export function ProjectsSection({ doc, onChange }: SectionProps) {
               className={INPUT_CLS}
             />
           </div>
-          <div>
-            <label className="text-fg-subtle mb-1 block text-[10px]">
-              Bullets (one per line)
-            </label>
-            <textarea
-              rows={3}
-              value={proj.bullets.join("\n")}
-              onChange={(e) => update(idx, { bullets: e.target.value.split("\n") })}
-              className={INPUT_CLS}
-            />
-          </div>
+          <MarkdownTextarea
+            label="Bullets (one per line · **bold**, *italic*, ~~strike~~)"
+            rows={3}
+            value={proj.bullets.join("\n")}
+            onChange={(val) => update(idx, { bullets: val.split("\n") })}
+          />
         </div>
       ))}
     </SectionCard>
