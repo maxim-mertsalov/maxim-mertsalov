@@ -217,10 +217,7 @@ export function ProjectEditPanel({
           value={item.resumeBullets.join("\n")}
           onChange={(e) =>
             onChange({
-              resumeBullets: e.target.value
-                .split("\n")
-                .map((s) => s.trim())
-                .filter(Boolean),
+              resumeBullets: e.target.value.split("\n"),
             })
           }
         />

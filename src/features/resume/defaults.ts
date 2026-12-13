@@ -356,7 +356,7 @@ export const resumeDocumentSchema = z.object({
     )
     .optional(),
   settings: z.object({
-    accentColor: z.string().regex(/^#[0-9a-fA-F]{6}$/).default("#9f3a2f"),
+    accentColor: z.string().regex(/^#[0-9a-fA-F]{6}$/).default("#a0442a"),
     showAvatar: z.boolean().default(true),
     avatarShape: z.enum(["rounded", "circle", "square"]).optional(),
     showSectionIcons: z.boolean().optional(),
