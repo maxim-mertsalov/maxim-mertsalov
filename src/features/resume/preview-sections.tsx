@@ -2,11 +2,7 @@ import {
   DEFAULT_SECTION_TITLES,
   type NormalizedResumeDocument,
 } from "./defaults";
-import {
-  HtmlRichBlocks,
-  HtmlRichInline,
-  stripBulletPrefix,
-} from "./rich-text";
+import { HtmlRichBlocks } from "./rich-text";
 import {
   HtmlSectionIcon,
   resolveSectionIconId,
@@ -89,24 +85,6 @@ function EntryHeader({
         </div>
       )}
     </div>
-  );
-}
-
-function BulletList({ bullets, basePx }: { bullets: string[]; basePx: number }) {
-  const visible = bullets.map((b) => stripBulletPrefix(b)).filter(Boolean);
-  if (visible.length === 0) return null;
-  return (
-    <ul className="m-0 list-disc pl-[18px]">
-      {visible.map((bullet, idx) => (
-        <li
-          key={idx}
-          className="mb-[2.5px] text-[#1f1f1f]"
-          style={{ fontSize: `${basePx * 0.95}px` }}
-        >
-          <HtmlRichInline text={bullet} />
-        </li>
-      ))}
-    </ul>
   );
 }
 
@@ -275,7 +253,13 @@ export function ResumePreviewSections({
                     >
                       {[exp.role, exp.location].filter(Boolean).join(" · ")}
                     </div>
-                    <BulletList bullets={exp.bullets} basePx={basePx} />
+                    {exp.description.trim() && (
+                      <HtmlRichBlocks
+                        text={exp.description}
+                        basePx={basePx}
+                        fontScale={0.95}
+                      />
+                    )}
                   </div>
                 ))}
               </div>
@@ -311,7 +295,13 @@ export function ResumePreviewSections({
                         <strong>Tech Stack:</strong> {proj.stack.join(", ")}
                       </div>
                     )}
-                    <BulletList bullets={proj.bullets} basePx={basePx} />
+                    {proj.description.trim() && (
+                      <HtmlRichBlocks
+                        text={proj.description}
+                        basePx={basePx}
+                        fontScale={0.95}
+                      />
+                    )}
                   </div>
                 ))}
               </div>
@@ -349,7 +339,7 @@ export function ResumePreviewSections({
                         {item.subtitle}
                       </div>
                     )}
-                    {item.description?.trim() && (
+                    {item.description.trim() && (
                       <div className="mt-0.5">
                         <HtmlRichBlocks
                           text={item.description}
@@ -358,9 +348,6 @@ export function ResumePreviewSections({
                         />
                       </div>
                     )}
-                    <div className="mt-0.5">
-                      <BulletList bullets={item.bullets} basePx={basePx} />
-                    </div>
                   </div>
                 ))}
               </div>

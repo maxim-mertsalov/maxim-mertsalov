@@ -137,7 +137,7 @@ export function BasicsSection({
 
         <div className="sm:col-span-2">
           <MarkdownTextarea
-            label="Summary (**bold**, *italic*, ~~strike~~, - bullets)"
+            label="Summary (use - for bullets)"
             rows={4}
             allowList
             value={doc.basics.summary}

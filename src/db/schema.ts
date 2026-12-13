@@ -40,7 +40,8 @@ export type ResumeExperienceItem = {
   role: string;
   location: string;
   period: string;
-  bullets: string[];
+  description?: string;
+  bullets?: string[];
 };
 
 export type ResumeEducationItem = {
@@ -59,7 +60,8 @@ export type ResumeProjectItem = {
   period: string;
   stack: string[];
   url?: string;
-  bullets: string[];
+  description?: string;
+  bullets?: string[];
 };
 
 export type ResumeSkillCategory = {
@@ -75,7 +77,7 @@ export type ResumeCustomItem = {
   period?: string;
   url?: string;
   description?: string;
-  bullets: string[];
+  bullets?: string[];
 };
 
 export type ResumeCustomSection = {

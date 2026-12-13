@@ -238,12 +238,12 @@ export function SyncMergeModal({
                       <div className="mt-3">
                         <div className="text-accent mb-1 text-[10px]">
                           Custom merged{" "}
-                          {item.editableField === "bullets"
-                            ? "bullets (one per line)"
+                          {item.editableField === "markdown"
+                            ? "description (Markdown · use - for bullets)"
                             : "value"}
                         </div>
                         <textarea
-                          rows={item.editableField === "bullets" ? 4 : 3}
+                          rows={item.editableField === "markdown" ? 4 : 3}
                           value={decision.customText ?? ""}
                           onChange={(e) => setCustomText(item.id, e.target.value)}
                           className="border-accent/60 bg-surface text-fg focus:border-accent w-full rounded-md border p-2.5 text-xs focus:outline-none"

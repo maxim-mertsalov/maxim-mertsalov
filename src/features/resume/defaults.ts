@@ -1,11 +1,15 @@
 import { z } from "zod";
 import type {
   BuiltInSectionKey,
+  ResumeCustomItem,
   ResumeCustomSection,
   ResumeDocument,
+  ResumeExperienceItem,
+  ResumeProjectItem,
   ResumeSettings,
 } from "@/db/schema";
 import { siteConfig } from "@/lib/site";
+import { stripBulletPrefix } from "./rich-text";
 
 export const DEFAULT_SECTION_ORDER: BuiltInSectionKey[] = [
   "summary",
@@ -36,13 +40,63 @@ export const DEFAULT_SECTION_ICONS: Record<BuiltInSectionKey, string> = {
 
 export type NormalizedResumeSettings = Required<ResumeSettings>;
 
+export type NormalizedResumeExperienceItem = Omit<
+  ResumeExperienceItem,
+  "description" | "bullets"
+> & {
+  description: string;
+  bullets: string[];
+};
+
+export type NormalizedResumeProjectItem = Omit<
+  ResumeProjectItem,
+  "description" | "bullets"
+> & {
+  description: string;
+  bullets: string[];
+};
+
+export type NormalizedResumeCustomItem = Omit<
+  ResumeCustomItem,
+  "description" | "bullets"
+> & {
+  description: string;
+  bullets: string[];
+};
+
+export type NormalizedResumeCustomSection = Omit<ResumeCustomSection, "items"> & {
+  items: NormalizedResumeCustomItem[];
+};
+
 export type NormalizedResumeDocument = Omit<
   ResumeDocument,
-  "customSections" | "settings"
+  "experience" | "projects" | "customSections" | "settings"
 > & {
-  customSections: ResumeCustomSection[];
+  experience: NormalizedResumeExperienceItem[];
+  projects: NormalizedResumeProjectItem[];
+  customSections: NormalizedResumeCustomSection[];
   settings: NormalizedResumeSettings;
 };
+
+export function mergeLegacyBullets(
+  description: string | undefined,
+  bullets: string[] | undefined
+): string {
+  const legacyLines = (bullets ?? [])
+    .map((line) => stripBulletPrefix(line))
+    .filter(Boolean)
+    .map((line) => `- ${line}`);
+
+  if (description !== undefined) {
+    if (legacyLines.length === 0) return description;
+    const trimmed = description.trim();
+    return trimmed
+      ? `${trimmed}\n${legacyLines.join("\n")}`
+      : legacyLines.join("\n");
+  }
+
+  return legacyLines.join("\n");
+}
 
 export const DEFAULT_RESUME_SETTINGS: NormalizedResumeSettings = {
   accentColor: "#a0442a",
@@ -147,12 +201,13 @@ export const DEFAULT_RESUME_DOCUMENT: NormalizedResumeDocument = {
       role: "IoT Software Engineer (Part-time)",
       location: "Bratislava, Slovakia",
       period: "May 2026 – Present",
-      bullets: [
-        "Built binary payload parsers and protocol decoders in TypeScript to convert raw data from various IoT devices into a unified format for the main platform.",
-        "Prototyped a local Bluetooth Low Energy (BLE) gateway service to collect data from nearby sensors and send it in batches to backend servers.",
-        "Wrote scripts to filter, sort, and check the health of active devices, and fixed bugs in data processing pipelines to keep the system stable.",
-        "Added unit tests for the decoder pipeline to verify parsing accuracy and catch bugs before releasing protocol updates.",
-      ],
+      description: [
+        "- Built binary payload parsers and protocol decoders in TypeScript to convert raw data from various IoT devices into a unified format for the main platform.",
+        "- Prototyped a local Bluetooth Low Energy (BLE) gateway service to collect data from nearby sensors and send it in batches to backend servers.",
+        "- Wrote scripts to filter, sort, and check the health of active devices, and fixed bugs in data processing pipelines to keep the system stable.",
+        "- Added unit tests for the decoder pipeline to verify parsing accuracy and catch bugs before releasing protocol updates.",
+      ].join("\n"),
+      bullets: [],
     },
   ],
   projects: [
@@ -163,10 +218,11 @@ export const DEFAULT_RESUME_DOCUMENT: NormalizedResumeDocument = {
       period: "Nov 2026 – Present",
       stack: ["Rust", "Linux D-Bus", "AT-SPI2", "GTK4", "GJS", "TOML"],
       url: "https://github.com/genubar/genubar",
-      bullets: [
-        "Built a modular multi-crate Rust system (genubar-daemon, genubar-cli, genubar-settings, genubar-installer) that adds a customizable global menu bar to GNOME Shell on Wayland.",
-        "Implemented window and menu tracking via D-Bus, Canonical DBusMenu, and AT-SPI2, plus a custom LD_PRELOAD hook and TOML/Python rule engine for native GTK4 menu export and merging.",
-      ],
+      description: [
+        "- Built a modular multi-crate Rust system (genubar-daemon, genubar-cli, genubar-settings, genubar-installer) that adds a customizable global menu bar to GNOME Shell on Wayland.",
+        "- Implemented window and menu tracking via D-Bus, Canonical DBusMenu, and AT-SPI2, plus a custom LD_PRELOAD hook and TOML/Python rule engine for native GTK4 menu export and merging.",
+      ].join("\n"),
+      bullets: [],
     },
     {
       id: "esp32-provisioner",
@@ -181,10 +237,11 @@ export const DEFAULT_RESUME_DOCUMENT: NormalizedResumeDocument = {
         "embassy_net",
       ],
       url: "https://github.com/maxim-mertsalov/esp32c6-wifi-provisioner",
-      bullets: [
-        "Built bare-metal (no_std), zero-heap Rust firmware for the ESP32-C6 using embassy, esp-hal, and static_cell to run concurrent BLE and Wi-Fi tasks without an OS.",
-        "Designed a binary BLE GATT protocol (trouble-host) with 90-byte SSID pagination, IPv4/IPv6 (DHCP/Static) setup, and connectivity checks (embassy_net), plus a cross-platform CLI client.",
-      ],
+      description: [
+        "- Built bare-metal (no_std), zero-heap Rust firmware for the ESP32-C6 using embassy, esp-hal, and static_cell to run concurrent BLE and Wi-Fi tasks without an OS.",
+        "- Designed a binary BLE GATT protocol (trouble-host) with 90-byte SSID pagination, IPv4/IPv6 (DHCP/Static) setup, and connectivity checks (embassy_net), plus a cross-platform CLI client.",
+      ].join("\n"),
+      bullets: [],
     },
     {
       id: "rust-auth",
@@ -193,10 +250,11 @@ export const DEFAULT_RESUME_DOCUMENT: NormalizedResumeDocument = {
       period: "Nov 2025 – Feb 2026",
       stack: ["Rust", "Actix-Web", "Tokio", "Redis", "PostgreSQL"],
       url: "https://github.com/maxim-mertsalov/rust-auth-microservice",
-      bullets: [
-        "Built a fast authentication and session service using a state machine to prevent users from skipping registration steps.",
-        "Added JWT refresh token rotation and Argon2 password hashing, moving frequent session checks to a Redis cache.",
-      ],
+      description: [
+        "- Built a fast authentication and session service using a state machine to prevent users from skipping registration steps.",
+        "- Added JWT refresh token rotation and Argon2 password hashing, moving frequent session checks to a Redis cache.",
+      ].join("\n"),
+      bullets: [],
     },
   ],
   customSections: [],
@@ -208,8 +266,17 @@ export function normalizeResumeDocument(
 ): NormalizedResumeDocument {
   if (!raw) return structuredClone(DEFAULT_RESUME_DOCUMENT);
 
-  const customSections = Array.isArray(raw.customSections)
-    ? raw.customSections
+  const customSections: NormalizedResumeCustomSection[] = Array.isArray(
+    raw.customSections
+  )
+    ? raw.customSections.map((sec) => ({
+        ...sec,
+        items: (sec.items ?? []).map((item) => ({
+          ...item,
+          description: mergeLegacyBullets(item.description, item.bullets),
+          bullets: [],
+        })),
+      }))
     : [];
   const customKeys = customSections.map((s) => `custom:${s.id}`);
 
@@ -237,8 +304,20 @@ export function normalizeResumeDocument(
     languages: Array.isArray(raw.languages) ? raw.languages : [],
     skills: Array.isArray(raw.skills) ? raw.skills : [],
     education: Array.isArray(raw.education) ? raw.education : [],
-    experience: Array.isArray(raw.experience) ? raw.experience : [],
-    projects: Array.isArray(raw.projects) ? raw.projects : [],
+    experience: Array.isArray(raw.experience)
+      ? raw.experience.map((exp) => ({
+          ...exp,
+          description: mergeLegacyBullets(exp.description, exp.bullets),
+          bullets: [],
+        }))
+      : [],
+    projects: Array.isArray(raw.projects)
+      ? raw.projects.map((proj) => ({
+          ...proj,
+          description: mergeLegacyBullets(proj.description, proj.bullets),
+          bullets: [],
+        }))
+      : [],
     customSections,
     settings: {
       accentColor: raw.settings?.accentColor || DEFAULT_RESUME_SETTINGS.accentColor,
@@ -322,7 +401,8 @@ export const resumeDocumentSchema = z.object({
       role: z.string().max(160),
       location: z.string().max(120),
       period: z.string().max(80),
-      bullets: z.array(z.string().max(1000)),
+      description: z.string().max(4000).optional(),
+      bullets: z.array(z.string().max(1000)).optional(),
     })
   ),
   projects: z.array(
@@ -333,7 +413,8 @@ export const resumeDocumentSchema = z.object({
       period: z.string().max(80),
       stack: z.array(z.string().max(80)),
       url: z.string().max(300).optional(),
-      bullets: z.array(z.string().max(1000)),
+      description: z.string().max(4000).optional(),
+      bullets: z.array(z.string().max(1000)).optional(),
     })
   ),
   customSections: z
@@ -348,8 +429,8 @@ export const resumeDocumentSchema = z.object({
             subtitle: z.string().max(200).optional(),
             period: z.string().max(80).optional(),
             url: z.string().max(300).optional(),
-            description: z.string().max(1000).optional(),
-            bullets: z.array(z.string().max(1000)),
+            description: z.string().max(4000).optional(),
+            bullets: z.array(z.string().max(1000)).optional(),
           })
         ),
       })

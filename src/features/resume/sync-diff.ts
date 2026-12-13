@@ -1,8 +1,6 @@
 import type {
   ProjectRow,
   ResumeEducationItem,
-  ResumeExperienceItem,
-  ResumeProjectItem,
   ResumeSkillCategory,
   SiteProfileRow,
   SpokenLanguage,
@@ -11,6 +9,8 @@ import type {
 import {
   normalizeResumeDocument,
   type NormalizedResumeDocument,
+  type NormalizedResumeExperienceItem,
+  type NormalizedResumeProjectItem,
 } from "./defaults";
 
 export type DiffCategory =
@@ -30,7 +30,7 @@ export type ResumeDiffItem = {
   incomingText: string;
   currentValue: unknown;
   incomingValue: unknown;
-  editableField: "string" | "bullets" | "none";
+  editableField: "string" | "markdown" | "none";
 };
 
 export type ResumeDiffDecision = {
@@ -53,15 +53,13 @@ function normText(s: string | undefined | null): string {
   return (s ?? "").trim().replace(/\r\n/g, "\n");
 }
 
-function formatBullets(lines: string[]): string {
-  return lines.map((line) => line.trim()).filter(Boolean).join("\n");
-}
-
-function parseBullets(text: string): string[] {
-  return text
-    .split("\n")
-    .map((line) => line.replace(/^[•\-*]\s*/, "").trim())
-    .filter(Boolean);
+function linesToMarkdown(lines: string[], forceBullets = false): string {
+  const cleaned = lines.map((line) => line.trim()).filter(Boolean);
+  if (cleaned.length === 0) return "";
+  if (!forceBullets) return cleaned.join("\n");
+  return cleaned
+    .map((line) => (/^[-*•]\s+/.test(line) ? line : `- ${line}`))
+    .join("\n");
 }
 
 function formatSkills(groups: ResumeSkillCategory[]): string {
@@ -72,17 +70,15 @@ function formatLanguages(langs: SpokenLanguage[]): string {
   return langs.map((l) => `${l.name} (${l.level})`).join(", ");
 }
 
-function formatProjectSummary(p: ResumeProjectItem): string {
+function formatProjectSummary(p: NormalizedResumeProjectItem): string {
   const header = `${p.name} [${p.period}]`;
   const stack = p.stack.length > 0 ? `Stack: ${p.stack.join(", ")}` : "";
-  const bullets = p.bullets.map((b) => `• ${b}`).join("\n");
-  return [header, stack, bullets].filter(Boolean).join("\n");
+  return [header, stack, p.description.trim()].filter(Boolean).join("\n");
 }
 
-function formatExperienceSummary(e: ResumeExperienceItem): string {
+function formatExperienceSummary(e: NormalizedResumeExperienceItem): string {
   const header = `${e.company} — ${e.role} (${e.period})`;
-  const bullets = e.bullets.map((b) => `• ${b}`).join("\n");
-  return [header, bullets].filter(Boolean).join("\n");
+  return [header, e.description.trim()].filter(Boolean).join("\n");
 }
 
 export function buildSiteResumeDiff(
@@ -205,13 +201,17 @@ export function buildSiteResumeDiff(
           e.id === entry.slug ||
           e.company.toLowerCase() === entry.org.toLowerCase()
       );
-      const incomingItem: ResumeExperienceItem = {
+      const incomingItem: NormalizedResumeExperienceItem = {
         id: existing?.id ?? entry.slug,
         company: entry.org,
         role: entry.title,
         location: existing?.location || site.profile?.location || "Bratislava, Slovakia",
         period: entry.period,
-        bullets: entry.highlights.length > 0 ? entry.highlights : [entry.summary],
+        description:
+          entry.highlights.length > 0
+            ? linesToMarkdown(entry.highlights, true)
+            : entry.summary,
+        bullets: [],
       };
 
       if (!existing) {
@@ -224,7 +224,7 @@ export function buildSiteResumeDiff(
           incomingText: formatExperienceSummary(incomingItem),
           currentValue: null,
           incomingValue: incomingItem,
-          editableField: "bullets",
+          editableField: "markdown",
         });
       } else {
         const currStr = formatExperienceSummary(existing);
@@ -241,7 +241,7 @@ export function buildSiteResumeDiff(
             incomingText: nextStr,
             currentValue: existing,
             incomingValue: incomingItem,
-            editableField: "bullets",
+            editableField: "markdown",
           });
         }
       }
@@ -307,7 +307,7 @@ export function buildSiteResumeDiff(
     if (!isLinked && !hasBullets) continue;
 
     const existing = doc.projects.find((p) => p.projectSlug === proj.slug);
-    const incomingProj: ResumeProjectItem = {
+    const incomingProj: NormalizedResumeProjectItem = {
       id: existing?.id ?? proj.slug,
       projectSlug: proj.slug,
       name:
@@ -316,7 +316,10 @@ export function buildSiteResumeDiff(
       period: proj.period || existing?.period || "",
       stack: proj.stack.length > 0 ? proj.stack : existing?.stack ?? [],
       url: proj.repoUrl ?? proj.liveUrl ?? existing?.url,
-      bullets: hasBullets ? proj.resumeBullets : existing?.bullets ?? [proj.summary],
+      description: hasBullets
+        ? linesToMarkdown(proj.resumeBullets)
+        : existing?.description || proj.summary,
+      bullets: [],
     };
 
     if (!existing) {
@@ -329,7 +332,7 @@ export function buildSiteResumeDiff(
         incomingText: formatProjectSummary(incomingProj),
         currentValue: null,
         incomingValue: incomingProj,
-        editableField: "bullets",
+        editableField: "markdown",
       });
     } else {
       const currStr = formatProjectSummary(existing);
@@ -346,7 +349,7 @@ export function buildSiteResumeDiff(
           incomingText: nextStr,
           currentValue: existing,
           incomingValue: incomingProj,
-          editableField: "bullets",
+          editableField: "markdown",
         });
       }
     }
@@ -387,9 +390,12 @@ export function applyResumeDiffSelections(
     }
 
     if (item.category === "experience") {
-      const incoming = structuredClone(item.incomingValue as ResumeExperienceItem);
+      const incoming = structuredClone(
+        item.incomingValue as NormalizedResumeExperienceItem
+      );
       if (decision.choice === "custom" && decision.customText !== undefined) {
-        incoming.bullets = parseBullets(decision.customText);
+        incoming.description = decision.customText.trim();
+        incoming.bullets = [];
       }
       const idx = next.experience.findIndex((e) => e.id === incoming.id);
       if (idx >= 0) {
@@ -415,9 +421,12 @@ export function applyResumeDiffSelections(
     }
 
     if (item.category === "projects") {
-      const incoming = structuredClone(item.incomingValue as ResumeProjectItem);
+      const incoming = structuredClone(
+        item.incomingValue as NormalizedResumeProjectItem
+      );
       if (decision.choice === "custom" && decision.customText !== undefined) {
-        incoming.bullets = parseBullets(decision.customText);
+        incoming.description = decision.customText.trim();
+        incoming.bullets = [];
       }
       const idx = next.projects.findIndex(
         (p) =>
@@ -443,9 +452,9 @@ export function getEditableSeedText(item: ResumeDiffItem): string {
     }
     return String(item.incomingValue ?? "");
   }
-  if (item.editableField === "bullets") {
-    const val = item.incomingValue as { bullets?: string[] } | null;
-    return formatBullets(val?.bullets ?? []);
+  if (item.editableField === "markdown") {
+    const val = item.incomingValue as { description?: string } | null;
+    return val?.description ?? "";
   }
   return item.incomingText;
 }
