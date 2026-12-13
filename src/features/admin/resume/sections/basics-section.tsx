@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Upload } from "lucide-react";
 import type { NormalizedResumeDocument } from "@/features/resume/defaults";
 import { INPUT_CLS, SectionCard } from "../editor-primitives";
+import { MarkdownTextarea } from "../markdown-textarea";
 
 const BASIC_FIELDS: {
   key: keyof NormalizedResumeDocument["basics"];
@@ -110,12 +111,12 @@ export function BasicsSection({
         </div>
 
         <div className="sm:col-span-2">
-          <label className="text-fg-subtle mb-1 block text-[11px]">Summary</label>
-          <textarea
+          <MarkdownTextarea
+            label="Summary (**bold**, *italic*, ~~strike~~, - bullets)"
             rows={4}
+            allowList
             value={doc.basics.summary}
-            onChange={(e) => updateBasics("summary", e.target.value)}
-            className={INPUT_CLS}
+            onChange={(summary) => updateBasics("summary", summary)}
           />
         </div>
       </div>
