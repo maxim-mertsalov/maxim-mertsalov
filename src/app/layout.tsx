@@ -20,9 +20,6 @@ export const metadata: Metadata = {
   authors: [{ name: siteConfig.name, url: siteConfig.baseUrl }],
   creator: siteConfig.name,
   manifest: "/manifest.webmanifest",
-  alternates: {
-    canonical: "/",
-  },
   robots: {
     index: true,
     follow: true,
@@ -31,7 +28,6 @@ export const metadata: Metadata = {
     title: `${siteConfig.name} — ${siteConfig.role}`,
     siteName: siteConfig.name,
     description: siteConfig.tagline,
-    url: siteConfig.baseUrl,
     type: "website",
     locale: "en_US",
   },

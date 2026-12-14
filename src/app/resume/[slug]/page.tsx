@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { PublicResumeView } from "@/features/resume/public-resume-view";
 import { getPublicResumeBySlug } from "@/lib/content";
+import { buildPageMetadata } from "@/lib/seo";
 
 export async function generateMetadata({
   params,
@@ -12,11 +13,11 @@ export async function generateMetadata({
   const resume = await getPublicResumeBySlug(slug);
   if (!resume) return { title: "Resume Not Found" };
 
-  return {
+  return buildPageMetadata({
     title: `${resume.name} · Resume`,
     description: resume.data.basics.headline,
-    alternates: { canonical: `/resume/${resume.slug}` },
-  };
+    path: `/resume/${resume.slug}`,
+  });
 }
 
 export default async function ResumeVersionPage({

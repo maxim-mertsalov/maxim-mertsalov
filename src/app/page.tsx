@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import {
   getFeaturedProjects,
   getSiteProfile,
@@ -11,6 +12,18 @@ import { CareerTimeline } from "@/features/home/career-timeline";
 import { FeaturedSystems } from "@/features/home/featured-systems";
 import { StackMatrix } from "@/features/home/stack-matrix";
 import { HomeFooterCta } from "@/features/home/home-footer-cta";
+
+export const metadata: Metadata = {
+  alternates: { canonical: "/" },
+  openGraph: {
+    title: `${siteConfig.name} — ${siteConfig.role}`,
+    description: siteConfig.tagline,
+    url: siteConfig.baseUrl,
+    siteName: siteConfig.name,
+    type: "website",
+    locale: "en_US",
+  },
+};
 
 export default async function HomePage() {
   const [profile, timeline, featuredProjects, github] = await Promise.all([
