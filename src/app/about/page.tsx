@@ -11,13 +11,14 @@ import {
   AboutWorkspace,
   type PreparedAboutFile,
 } from "@/features/about/about-workspace";
+import { buildPageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPageMetadata({
   title: "About Me",
   description:
     "Interactive IDE view of Maksym Mertsalov's engineering profile, tech stack, timeline, and personal notes.",
-  alternates: { canonical: "/about" },
-};
+  path: "/about",
+});
 
 export default async function AboutPage() {
   const [aboutFiles, profile, timeline] = await Promise.all([

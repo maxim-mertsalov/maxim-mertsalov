@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import { SimpleMarkdown } from "@components/markdown/simple-markdown";
 import { getProjectBySlug } from "@/lib/content";
+import { buildPageMetadata } from "@/lib/seo";
 
 export async function generateMetadata({
   params,
@@ -26,11 +27,12 @@ export async function generateMetadata({
     ? `${project.titlePrefix} ${project.title}`
     : project.title;
 
-  return {
+  return buildPageMetadata({
     title: fullTitle,
     description: project.summary,
-    alternates: { canonical: `/projects/${project.slug}` },
-  };
+    path: `/projects/${project.slug}`,
+    type: "article",
+  });
 }
 
 export default async function ProjectDetailPage({
